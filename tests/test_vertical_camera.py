@@ -8,6 +8,7 @@ from core import game_world
 from core.camera import VerticalCamera
 from actors.player import Player
 from items.doodle import Doodle
+from projectiles.sweep_laser import SweepLaser
 
 
 class VerticalCameraTests(unittest.TestCase):
@@ -64,3 +65,11 @@ class VerticalCameraTests(unittest.TestCase):
         with patch.object(Doodle, 'image', Mock()):
             doodle.draw()
             self.assertEqual(Doodle.image.draw.call_args.args[:2], (300, 400))
+
+    def test_laser_placeholder_drawing_uses_vertical_offset(self):
+        laser = SweepLaser(960, 1080, 144)
+        laser.y = 700
+        game_world.camera_y = 300
+        with patch('pico2d.draw_rectangle') as draw, patch('pico2d.draw_line'):
+            laser.draw()
+        self.assertEqual(draw.call_args.args[:4], (48, 392, 960, 408))

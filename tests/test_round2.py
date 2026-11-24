@@ -1,0 +1,124 @@
+"""2라운드 맵 연결·세로 전장·자원 유지와 임시 발판 등반 검사."""
+
+import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import pico2d
+from core import game_framework, game_world
+from modes import round2_scroll_mode as scroll, round2_boss_mode as boss
+from items.platform import Platform
+from items.doodle import Doodle
+
+
+class Round2Tests(unittest.TestCase):
+    def setUp(self):
+        game_framework.current_mode = game_framework.next_mode = None
+        game_framework.next_arguments = {}
+
+    def tearDown(self):
+        scroll.exit()
+        boss.exit()
+        game_framework.current_mode = game_framework.next_mode = None
+        game_framework.next_arguments = {}
+
+    def key(self, mode, key, pressed=True):
+        mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN if pressed else pico2d.SDL_KEYUP,
+                                            key=key)])
+
+    def test_scroll_is_empty_1920_world_and_items_are_not_used(self):
+        scroll.enter()
+        self.assertEqual(scroll.player.world_width, 1920)
+        self.assertEqual(game_world.objects(game_world.ACTORS), (scroll.player,))
+        for key in (pico2d.SDLK_s, pico2d.SDLK_d):
+            self.key(scroll, key)
+        self.assertFalse(game_world.objects(game_world.TERRAIN))
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        self.assertEqual((scroll.player.doodle_count, scroll.player.eraser_count), (10, 10))
+
+    def test_two_flat_arena_copies_keep_original_scale_and_camera_alignment(self):
+        scroll.enter()
+        scroll.player.x = 1100
+        scroll.update(0)
+        images = tuple(Mock() for _ in range(3))
+        with patch.object(scroll.background, 'images', images), patch.object(scroll, 'font', Mock()), \
+                patch.object(scroll.health_bar, 'draw'), patch.object(game_world, 'draw'), \
+                patch('pico2d.clear_canvas'), patch('pico2d.update_canvas'):
+            scroll.draw()
+        for image in images:
+            calls = image.clip_draw.call_args_list
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0].args[:4], (0, 0, 960, 540))
+            self.assertEqual(calls[1].args[4] - calls[0].args[4], 960)
+            self.assertEqual(calls[0].args[4:6], (-236, 270))
+
+    def test_scroll_end_enters_vertical_arena_preserving_health_inventory(self):
+        scroll.enter({'hp': 3, 'doodle_count': 4, 'eraser_count': 7})
+        game_framework.current_mode = scroll
+        scroll.player.x = 1902
+        scroll.update(.01)
+        self.assertIs(game_framework.next_mode, boss)
+        game_framework.apply_mode_change()
+        self.assertEqual((boss.player.hp, boss.player.doodle_count, boss.player.eraser_count), (3, 4, 7))
+        self.assertEqual((boss.player.world_width, boss.player.world_height), (960, 1080))
+        self.assertEqual((game_world.camera_x, game_world.camera_y), (0, 0))
+        self.assertEqual(sum(isinstance(obj, Platform) for obj in game_world.objects(game_world.TERRAIN)), 6)
+        self.assertEqual(game_world.objects(game_world.ACTORS), (boss.player,))
+
+    def test_vertical_camera_tracks_player_and_resets_when_leaving(self):
+        boss.enter()
+        boss.player.y = 800
+        boss.update(0)
+        self.assertEqual(game_world.camera_y, 540)
+        boss.player.y = 400
+        boss.update(0)
+        self.assertEqual(game_world.camera_y, 184)
+        boss.exit()
+        scroll.enter()
+        self.assertEqual((game_world.camera_x, game_world.camera_y), (0, 0))
+
+    def test_vertical_arena_allows_doodle_use_and_eraser_recovery(self):
+        boss.enter()
+        self.key(boss, pico2d.SDLK_s)
+        self.assertEqual(boss.player.doodle_count, 9)
+        self.assertEqual(sum(isinstance(obj, Doodle) for obj in game_world.objects(game_world.TERRAIN)), 1)
+        self.key(boss, pico2d.SDLK_d)
+        boss.update(.2)
+        self.assertEqual((boss.player.doodle_count, boss.player.eraser_count), (10, 9))
+        self.assertEqual(len(game_world.objects(game_world.TERRAIN)), 6)
+
+    def test_actual_jumps_can_climb_every_test_platform(self):
+        boss.enter()
+        for target_x, top in boss.PLATFORMS:
+            direction = pico2d.SDLK_RIGHT if target_x > boss.player.x else pico2d.SDLK_LEFT
+            self.key(boss, direction)
+            self.key(boss, pico2d.SDLK_SPACE)
+            for _ in range(150):
+                if abs(boss.player.x - target_x) < 3:
+                    self.key(boss, direction, False)
+                boss.update(1 / 120)
+                if boss.player.grounded and boss.player.get_bb()[1] >= top - .001:
+                    break
+            self.key(boss, direction, False)
+            self.key(boss, pico2d.SDLK_SPACE, False)
+            self.assertAlmostEqual(boss.player.get_bb()[1], top)
+        self.assertEqual(game_world.camera_y, 540)
+
+    def test_restart_resets_vertical_camera_and_rebuilds_platforms(self):
+        boss.enter()
+        boss.player.y = 800
+        boss.update(0)
+        self.key(boss, pico2d.SDLK_r)
+        self.assertEqual(game_world.camera_y, 0)
+        self.assertEqual(boss.player.get_bb()[1], 144)
+        self.assertEqual(len(game_world.objects(game_world.TERRAIN)), 6)
+
+    def test_game_over_does_not_enter_boss_and_restart_clears_it(self):
+        scroll.enter()
+        scroll.player.x, scroll.player.hp = 1902, 0
+        scroll.update(.01)
+        self.assertTrue(scroll.game_over)
+        self.assertIsNone(game_framework.next_mode)
+        self.key(scroll, pico2d.SDLK_r)
+        self.assertFalse(scroll.game_over)
+        self.assertEqual(scroll.player.hp, 5)

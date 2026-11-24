@@ -1,0 +1,104 @@
+"""보스·패턴 제작 전 세로 카메라와 발판을 확인하는 2라운드 전장."""
+
+from pathlib import Path
+
+import pico2d
+from core import game_world
+from core.camera import VerticalCamera
+from actors.player import Player
+from actors import player_actions
+from items.platform import Platform
+from graphics.arena_background import FlatArenaBackground
+from graphics.player_hud import PlayerHealthBar
+
+
+WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
+WORLD_WIDTH, WORLD_HEIGHT = 960, 1080
+GROUND_Y = 144
+PLATFORMS = tuple((320 if index % 2 == 0 else 510, 264 + index * 130) for index in range(6))
+background = FlatArenaBackground()
+health_bar = PlayerHealthBar()
+player = camera = font = None
+game_over = False
+
+
+def enter(player_state=None):
+    global player, camera, game_over
+    game_world.clear()
+    player = Player(120, GROUND_Y, WORLD_WIDTH, world_height=WORLD_HEIGHT)
+    if player_state is not None:
+        player.hp = player_state['hp']
+        player.doodle_count = player_state['doodle_count']
+        player.eraser_count = player_state['eraser_count']
+    camera = VerticalCamera(WINDOW_HEIGHT, WORLD_HEIGHT)
+    game_world.add_object(player, game_world.ACTORS)
+    for x, top in PLATFORMS:
+        game_world.add_object(Platform(x, top), game_world.TERRAIN)
+    game_over = False
+
+
+def exit():
+    global player, camera, font
+    game_world.clear()
+    player = camera = font = None
+    background.clear()
+    health_bar.image = None
+
+
+def handle_events(events=None):
+    for event in pico2d.get_events() if events is None else events:
+        if event.type == pico2d.SDL_QUIT:
+            return False
+        if event.type == pico2d.SDL_KEYDOWN:
+            if event.key == pico2d.SDLK_ESCAPE:
+                return False
+            if event.key == pico2d.SDLK_r:
+                enter()
+                continue
+        if game_over:
+            continue
+        if (event.type == pico2d.SDL_WINDOWEVENT
+                and event.event == pico2d.SDL_WINDOWEVENT_FOCUS_LOST):
+            player.clear_input()
+        if event.type == pico2d.SDL_KEYDOWN and event.key not in player.pressed_keys:
+            if event.key == pico2d.SDLK_s:
+                player_actions.spawn_doodle(player, WORLD_WIDTH, WORLD_HEIGHT, GROUND_Y)
+            elif event.key == pico2d.SDLK_d:
+                player_actions.throw_eraser(player, WORLD_WIDTH, GROUND_Y)
+        player.handle_event(event)
+    return True
+
+
+def update(dt):
+    global game_over
+    if game_over:
+        player.update(max(0, dt))
+        return
+    remaining = max(0, dt)
+    while remaining > 0:
+        step = min(remaining, 1 / 120)
+        game_world.update(step)
+        remaining -= step
+        if player.hp <= 0:
+            game_over = True
+            player.clear_input()
+            break
+    camera.follow(player.y)
+    game_world.camera_y = camera.y
+
+
+def draw():
+    global font
+    if font is None:
+        font = pico2d.load_font(str(Path(pico2d.__file__).parent / 'data/ConsolaMalgun.ttf'), 18)
+    pico2d.clear_canvas()
+    background.draw(rows=2)
+    game_world.draw()
+    health_bar.draw(player.hp)
+    font.draw(260, 510, '2라운드 보스전 · 세로 전장 시험', (40, 50, 65))
+    font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 50, 65))
+    font.draw(20, 45, 'Space 점프 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 50, 65))
+    font.draw(20, 20, '발판을 따라 올라가 보세요. 보스와 공격 패턴은 준비 중입니다.', (40, 50, 65))
+    if game_over:
+        font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
+    pico2d.update_canvas()

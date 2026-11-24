@@ -21,6 +21,10 @@ class SweepLaser:
         self.sprite_bank = None
         self.animation_time = 0.0
 
+    def get_bb(self):
+        return (self.left, self.y - self.THICKNESS / 2,
+                self.right, self.y + self.THICKNESS / 2)
+
     def update(self, dt):
         self.animation_time += max(0, dt)
         remaining = max(0, dt)
