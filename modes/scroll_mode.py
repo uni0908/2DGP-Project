@@ -126,7 +126,7 @@ def draw():
                              WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2)
     health_bar.draw(player.hp)
     font.draw(520, WINDOW_HEIGHT - 28, '방향키 이동 / Space 점프 / A 사격', (45, 60, 50))
-    font.draw(520, WINDOW_HEIGHT - 55, 'R 재시작 / Esc 종료', (60, 70, 60))
+    font.draw(520, WINDOW_HEIGHT - 55, 'Shift 대시 / R 재시작 / Esc 종료', (60, 70, 60))
     font.draw(520, WINDOW_HEIGHT - 82, '낙서·지우개는 보스전에서 사용', (60, 70, 60))
     font.draw(520, WINDOW_HEIGHT - 109, f'거리 {int(player.x)} / {WORLD_WIDTH}   낙서 {player.doodle_count}   지우개 {player.eraser_count}',
               (60, 70, 60))

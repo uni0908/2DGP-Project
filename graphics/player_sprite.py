@@ -38,8 +38,9 @@ class PlayerSprite:
         if player.parry_timer > 0:
             return 'parry_attempt'
         keys = player.pressed_keys
-        moving = (pico2d.SDLK_RIGHT in keys) != (pico2d.SDLK_LEFT in keys)
-        firing = pico2d.SDLK_a in keys
+        dashing = getattr(player, 'dashing', False)
+        moving = dashing or ((pico2d.SDLK_RIGHT in keys) != (pico2d.SDLK_LEFT in keys))
+        firing = pico2d.SDLK_a in keys and not dashing
         aim = 'lowered'
         if firing:
             aim = ('diagonal' if moving else 'up') if pico2d.SDLK_UP in keys else 'horizontal'

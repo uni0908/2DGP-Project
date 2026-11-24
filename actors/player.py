@@ -13,6 +13,9 @@ class Player:
     CROUCH_HEIGHT = 28
     CROUCH_SPEED = 130.0
     MOVE_SPEED = 260.0  # 임시 값: 초당 픽셀
+    DASH_DURATION = 0.15
+    DASH_DISTANCE = 140.0
+    DASH_SPEED = DASH_DISTANCE / DASH_DURATION
     JUMP_SPEED = 820.0  # 최대 상승량 약 187px: 바닥 y=80에서 발이 화면 중앙에 도달
     SHORT_JUMP_SPEED = 180.0
     GRAVITY = 1800.0  # 임시 값: 초당 픽셀/초
@@ -50,6 +53,25 @@ class Player:
         self.parry_timer = 0.0
         self.hurt_timer = 0.0
         self.sprite = PlayerSprite()
+        self.dash_timer = 0.0
+        self.dash_direction = self.facing
+        self.air_dash_used = False
+
+    @property
+    def dashing(self):
+        return self.dash_timer > 1e-9
+
+    def start_dash(self):
+        if self.hp <= 0 or self.dashing or (not self.grounded and self.air_dash_used):
+            return False
+        direction = ((pico2d.SDLK_RIGHT in self.pressed_keys)
+                     - (pico2d.SDLK_LEFT in self.pressed_keys))
+        self.dash_direction = direction or self.facing
+        self.facing = self.dash_direction
+        self.dash_timer = self.DASH_DURATION
+        if not self.grounded:
+            self.air_dash_used = True
+        return True
 
     def take_damage(self, amount):
         if self.hp <= 0 or self.invincibility_timer > 0 or amount <= 0:
@@ -63,6 +85,8 @@ class Player:
 
     def handle_event(self, event):
         if event.type == pico2d.SDL_KEYDOWN:
+            if event.key == pico2d.SDLK_LSHIFT and event.key not in self.pressed_keys:
+                self.start_dash()
             if event.key == pico2d.SDLK_DOWN and self.grounded:
                 self._set_crouching(True)
             if event.key == pico2d.SDLK_SPACE and event.key not in self.pressed_keys:
@@ -87,6 +111,7 @@ class Player:
         self.pressed_keys.clear()
         self.cut_jump()
         self.parry_timer = 0.0
+        self.dash_timer = 0.0
 
     def get_parry_bb(self):
         left, bottom, right, top = self.get_bb()
@@ -164,19 +189,28 @@ class Player:
         direction = (pico2d.SDLK_RIGHT in self.pressed_keys) - (
             pico2d.SDLK_LEFT in self.pressed_keys
         )
-        if direction:
+        if direction and not self.dashing:
             self.facing = direction
         # 얇은 낙서를 빠르게 통과하지 않도록 물리 계산을 작은 시간으로 나눈다.
         remaining = max(0.0, dt)
+        dashed_this_update = self.dashing
         terrain = game_world.objects(game_world.TERRAIN)
         while remaining > 0:
             step = min(remaining, 1 / 120)
-            self._move(step, direction, terrain)
+            if self.dashing:
+                step = min(step, self.dash_timer)
+                blocked = self._move(step, self.dash_direction, terrain, speed=self.DASH_SPEED)
+                if not self.grounded:
+                    self.air_dash_used = True
+                self.dash_timer = 0.0 if blocked else max(0.0, self.dash_timer - step)
+            else:
+                self._move(step, direction, terrain)
             remaining -= step
         self.attempt_parry()
         self.sprite.update(self, dt)
         self.fire_timer = max(0, self.fire_timer - max(0, dt))
-        if pico2d.SDLK_a in self.pressed_keys and self.fire_timer <= 0:
+        if (not dashed_this_update and pico2d.SDLK_a in self.pressed_keys
+                and self.fire_timer <= 0):
             aiming_up = pico2d.SDLK_UP in self.pressed_keys
             aim_x = direction if aiming_up else self.facing
             aim_y = 1 if aiming_up else 0
@@ -190,10 +224,12 @@ class Player:
                                   game_world.PROJECTILES)
             self.fire_timer = self.FIRE_INTERVAL
 
-    def _move(self, dt, direction, terrain):
+    def _move(self, dt, direction, terrain, speed=None):
         old_left, bottom, old_right, top = self.get_bb()
-        speed = self.CROUCH_SPEED if self.crouching else self.MOVE_SPEED
+        if speed is None:
+            speed = self.CROUCH_SPEED if self.crouching else self.MOVE_SPEED
         next_x = self.x + direction * speed * dt
+        intended_x = next_x
         for obj in terrain:
             left, low, right, high = obj.get_bb()
             if bottom < high and top > low:
@@ -203,6 +239,7 @@ class Player:
                     next_x = max(next_x, right + self.WIDTH / 2)
         self.x = next_x
         self.x = max(self.WIDTH / 2, min(self.x, self.world_width - self.WIDTH / 2))
+        blocked = abs(self.x - intended_x) > 1e-7
         left, bottom, right, _ = self.get_bb()
         surfaces = [self.ground_y]
         surfaces.extend(obj.get_bb()[3] for obj in terrain
@@ -210,9 +247,10 @@ class Player:
         supported = any(abs(bottom - height) < 0.000001 for height in surfaces)
         self.grounded = self.velocity_y <= 0 and supported
         if self.grounded:
+            self.air_dash_used = False
             self.velocity_y = 0.0
             self.parry_timer = 0.0
-            return
+            return blocked
         next_y = self.y + self.velocity_y * dt - 0.5 * self.GRAVITY * dt * dt
         self.velocity_y -= self.GRAVITY * dt
         next_bottom = next_y - self.height / 2
@@ -223,8 +261,10 @@ class Player:
             next_y = max(crossed) + self.height / 2
             self.velocity_y = 0.0
             self.grounded = True
+            self.air_dash_used = False
             self.parry_timer = 0.0
         self.y = next_y
+        return blocked
 
     def draw(self):
         if self.hp > 0 and self.invincibility_timer > 0 and int(self.invincibility_timer * 10) % 2 == 0:
