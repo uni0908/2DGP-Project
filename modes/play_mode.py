@@ -4,11 +4,12 @@ from pathlib import Path
 
 import pico2d
 from core.paths import PROJECT_ROOT
-from core import game_world
+from core import game_world, game_framework
 from actors.player import Player
 from actors import player_actions
 from actors.boss1 import Boss1
 from graphics.player_hud import PlayerHealthBar
+from modes import round2_scroll_mode
 
 health_bar = PlayerHealthBar()
 
@@ -23,14 +24,17 @@ BACKGROUND_LAYERS = (
 )
 background_images = None
 LASER_TEST_MODE = False  # True로 바꾸면 레이저만 반복하는 테스트 모드다.
+ROUND_CLEAR_DELAY = 0.8  # 현재 보스1 죽기 애니메이션 재생 시간.
 player = None
 font = None
 enemy = None
 game_over = False
+clear_timer = 0.0
+transition_requested = False
 
 
 def enter(player_state=None):
-    global player, enemy, game_over
+    global player, enemy, game_over, clear_timer, transition_requested
     game_world.clear()
     player = Player(120, GROUND_Y, WINDOW_WIDTH)
     if player_state is not None:
@@ -41,15 +45,19 @@ def enter(player_state=None):
     enemy = Boss1(WINDOW_WIDTH, WINDOW_HEIGHT, GROUND_Y, laser_only=LASER_TEST_MODE)
     game_world.add_object(enemy, game_world.ACTORS)
     game_over = False
+    clear_timer = 0.0
+    transition_requested = False
 
 
 def exit():
-    global player, font, enemy, game_over, background_images
+    global player, font, enemy, game_over, background_images, clear_timer, transition_requested
     game_world.clear()
     player = None
     font = None
     enemy = None
     game_over = False
+    clear_timer = 0.0
+    transition_requested = False
     background_images = None
     health_bar.image = None
 
@@ -84,11 +92,13 @@ def spawn_doodle():
 
 
 def update(dt):
-    global game_over
+    global game_over, clear_timer, transition_requested
     if game_over:
         player.update(dt)
         for effect in game_world.objects(game_world.EFFECTS):
             effect.update(dt)
+        return
+    if transition_requested:
         return
     # 투사체가 움직이는 대상의 이전/현재 위치 사이를 건너뛰지 않게 분할한다.
     remaining = max(0, dt)
@@ -100,6 +110,13 @@ def update(dt):
             game_over = True
             player.clear_input()
             break
+    if not game_over and enemy.hp <= 0:
+        clear_timer += max(0, dt)
+        if clear_timer >= ROUND_CLEAR_DELAY:
+            transition_requested = True
+            state = {'hp': player.hp, 'doodle_count': player.doodle_count,
+                     'eraser_count': player.eraser_count}
+            game_framework.change_mode(round2_scroll_mode, player_state=state)
 
 
 def throw_eraser():
@@ -138,5 +155,5 @@ def draw():
                   '게임 오버! R: 재시작 / Esc: 종료', (180, 30, 30))
     elif enemy.hp <= 0:
         font.draw(WINDOW_WIDTH / 2 - 120, WINDOW_HEIGHT - 90,
-                  '보스 처치! R: 다시 도전', (30, 80, 30))
+                  '보스 처치! 2라운드로 이동합니다', (30, 80, 30))
     pico2d.update_canvas()

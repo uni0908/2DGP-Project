@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 import pico2d
 from core import game_framework, game_world
 from modes import round2_scroll_mode as scroll, round2_boss_mode as boss
+from modes import play_mode
 from items.platform import Platform
 from items.doodle import Doodle
 
@@ -19,6 +20,7 @@ class Round2Tests(unittest.TestCase):
     def tearDown(self):
         scroll.exit()
         boss.exit()
+        play_mode.exit()
         game_framework.current_mode = game_framework.next_mode = None
         game_framework.next_arguments = {}
 
@@ -122,3 +124,40 @@ class Round2Tests(unittest.TestCase):
         self.key(scroll, pico2d.SDLK_r)
         self.assertFalse(scroll.game_over)
         self.assertEqual(scroll.player.hp, 5)
+
+    def test_boss1_clear_waits_for_death_then_carries_state_through_round2(self):
+        play_mode.enter({'hp': 2, 'doodle_count': 6, 'eraser_count': 8})
+        game_framework.current_mode = play_mode
+        play_mode.enemy.take_damage(play_mode.enemy.hp)
+        play_mode.update(.4)
+        self.assertIsNone(game_framework.next_mode)
+        play_mode.update(.39)
+        self.assertIsNone(game_framework.next_mode)
+        play_mode.update(.02)
+        self.assertIs(game_framework.next_mode, scroll)
+        game_framework.apply_mode_change()
+        self.assertEqual((scroll.player.hp, scroll.player.doodle_count, scroll.player.eraser_count), (2, 6, 8))
+        scroll.player.x = 1902
+        scroll.update(.01)
+        game_framework.apply_mode_change()
+        self.assertIs(game_framework.current_mode, boss)
+        self.assertEqual((boss.player.hp, boss.player.doodle_count, boss.player.eraser_count), (2, 6, 8))
+
+    def test_player_death_during_boss_clear_does_not_start_round2(self):
+        play_mode.enter()
+        play_mode.enemy.take_damage(play_mode.enemy.hp)
+        play_mode.player.hp = 0
+        play_mode.update(.01)
+        self.assertTrue(play_mode.game_over)
+        self.assertIsNone(game_framework.next_mode)
+
+    def test_boss_clear_requests_transition_once_and_restart_resets_timer(self):
+        play_mode.enter()
+        play_mode.enemy.take_damage(play_mode.enemy.hp)
+        with patch.object(game_framework, 'change_mode') as transition:
+            play_mode.update(.81)
+            play_mode.update(1)
+            transition.assert_called_once()
+        play_mode.enter()
+        self.assertEqual(play_mode.clear_timer, 0)
+        self.assertFalse(play_mode.transition_requested)
