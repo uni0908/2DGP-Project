@@ -47,10 +47,10 @@ class TestEnemy:
             self.fire_timer = self.FIRE_INTERVAL
 
     def draw(self):
-        pico2d.draw_rectangle(*self.get_bb(), 150, 60, 80)
-        pico2d.draw_rectangle(self.x - 45, self.y + 25, self.x - 25,
-                              self.y + 45, 150, 60, 80, filled=True)
-        left, _, right, top = self.get_bb()
+        pico2d.draw_rectangle(*game_world.screen_bb(self.get_bb()), 150, 60, 80)
+        pico2d.draw_rectangle(*game_world.screen_bb((self.x - 45, self.y + 25, self.x - 25,
+                              self.y + 45)), 150, 60, 80, filled=True)
+        left, _, right, top = game_world.screen_bb(self.get_bb())
         pico2d.draw_rectangle(left, top + 8,
                               left + (right - left) * self.hp / self.MAX_HP,
                               top + 14, 180, 40, 40, filled=True)

@@ -93,7 +93,8 @@ class HomingMissile(Bullet):
             color = (240, 70, 160)
         elif self.parry_reward == 'eraser':
             color = (30, 180, 240)
-        pico2d.draw_rectangle(*self.get_bb(), *color, filled=True)
+        pico2d.draw_rectangle(*game_world.screen_bb(self.get_bb()), *color, filled=True)
         nose_x = self.x + math.cos(self.angle) * 18
         nose_y = self.y + math.sin(self.angle) * 18
-        pico2d.draw_line(self.x, self.y, nose_x, nose_y, *color)
+        pico2d.draw_line(game_world.screen_x(self.x), game_world.screen_y(self.y),
+                         game_world.screen_x(nose_x), game_world.screen_y(nose_y), *color)

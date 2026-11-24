@@ -302,6 +302,6 @@ class Boss1(TestEnemy):
         if self.hit_elapsed < 1 / 3:
             self.sprite.draw_effect('hit_overlay', self.hit_elapsed,
                                     self.x, (bottom + top) / 2, 48, 40)
-        pico2d.draw_rectangle(left, top + 8,
-                              left + self.WIDTH * self.hp / self.MAX_HP,
-                              top + 14, 180, 40, 40, filled=True)
+        pico2d.draw_rectangle(*game_world.screen_bb((left, top + 8,
+                              left + self.WIDTH * self.hp / self.MAX_HP, top + 14)),
+                              180, 40, 40, filled=True)

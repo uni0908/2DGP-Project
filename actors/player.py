@@ -31,11 +31,12 @@ class Player:
     PARRY_WINDOW = 0.16
     team = 'player'
 
-    def __init__(self, x, ground_y, world_width):
+    def __init__(self, x, ground_y, world_width, world_height=None):
         self.x = x
         self.y = ground_y + self.HEIGHT / 2
         self.ground_y = ground_y
         self.world_width = world_width
+        self.world_height = world_height
         self.facing = 1
         self.pressed_keys = set()
         self.velocity_y = 0.0
@@ -220,7 +221,8 @@ class Player:
             if muzzle is not None:
                 x, y = muzzle
             game_world.add_object(Bullet(x, y, aim_x, self.team,
-                                         self.world_width, direction_y=aim_y),
+                                         self.world_width, direction_y=aim_y,
+                                         world_height=self.world_height or 540),
                                   game_world.PROJECTILES)
             self.fire_timer = self.FIRE_INTERVAL
 
@@ -253,6 +255,10 @@ class Player:
             return blocked
         next_y = self.y + self.velocity_y * dt - 0.5 * self.GRAVITY * dt * dt
         self.velocity_y -= self.GRAVITY * dt
+        if self.world_height is not None and next_y + self.height / 2 > self.world_height:
+            next_y = self.world_height - self.height / 2
+            self.velocity_y = min(0, self.velocity_y)
+            self.jump_cut_available = False
         next_bottom = next_y - self.height / 2
         # 아래에서 올라가는 동안에는 윗면/아랫면 충돌을 적용하지 않는다.
         crossed = [height for height in surfaces

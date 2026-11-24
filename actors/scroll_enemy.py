@@ -60,11 +60,12 @@ class OctopusEnemy:
                          min(self.x, self.player.world_width - self.WIDTH / 2))
 
     def draw(self):
-        left, bottom, right, top = game_world.screen_bb(self.get_bb())
+        left, bottom, right, top = self.get_bb()
         flash = (self.hit_elapsed < self.HIT_DURATION
                  and int(self.hit_elapsed / self.HIT_BLINK_INTERVAL) % 2 == 0)
         self.sprite.draw(self.x, bottom, self.animation_time, flash=flash)
         top = max(top, bottom + DISPLAY_HEIGHT + 4)
+        left, bottom, right, top = game_world.screen_bb((left, bottom, right, top))
         pico2d.draw_rectangle(left, top + 6,
                               left + self.WIDTH * self.hp / self.MAX_HP,
                               top + 10, 180, 40, 40, filled=True)

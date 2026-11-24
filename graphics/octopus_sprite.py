@@ -78,7 +78,7 @@ class OctopusSprite:
         baseline = 706 if dying else base
         image.clip_draw(clip_left, SHEET_HEIGHT - clip_top - height, width, height,
                              game_world.screen_x(x),
-                             bottom + (baseline - clip_top - height / 2) * SCALE,
+                             game_world.screen_y(bottom + (baseline - clip_top - height / 2) * SCALE),
                              width * SCALE, height * SCALE)
 
 

@@ -59,7 +59,7 @@ class FrogSprite:
         self.image_ready().clip_composite_draw(
             left - 2, SHEET_HEIGHT - base - 2, width, height,
             0, 'h' if direction < 0 else '', game_world.screen_x(x),
-            bottom + (baseline - top + 2 - height / 2) * SCALE,
+            game_world.screen_y(bottom + (baseline - top + 2 - height / 2) * SCALE),
             width * SCALE, height * SCALE)
 
     def draw(self, frog):
@@ -71,7 +71,7 @@ class FrogSprite:
             left, bottom, right, top = bounds
             self.image_ready().clip_composite_draw(
                 *TONGUE_RECT, 0, 'h' if direction < 0 else '',
-                game_world.screen_x((left + right) / 2), (bottom + top) / 2,
+                game_world.screen_x((left + right) / 2), game_world.screen_y((bottom + top) / 2),
                 right - left, top - bottom)
 
 

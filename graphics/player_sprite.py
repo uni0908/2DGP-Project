@@ -93,7 +93,7 @@ class PlayerSprite:
         scale = self.render_scale(player)
         image.clip_composite_draw(*frame['pico2d_clip_rect'], 0,
                                   'h' if player.facing < 0 else '',
-                                  game_world.screen_x(center_x), center_y,
+                                  game_world.screen_x(center_x), game_world.screen_y(center_y),
                                   width * scale, height * scale)
 
     def draw(self, player):
@@ -122,4 +122,4 @@ class PlayerSprite:
             self.effect_image.clip_composite_draw(
                 *frame['pico2d_clip_rect'], 0, 'h' if player.facing < 0 else '',
                 game_world.screen_x(attach_x + player.facing * (width / 2 - ax) * scale),
-                attach_y + (ay - height / 2) * scale, width * scale, height * scale)
+                game_world.screen_y(attach_y + (ay - height / 2) * scale), width * scale, height * scale)

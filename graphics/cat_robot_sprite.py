@@ -67,7 +67,7 @@ class CatRobotSprite:
         center_y = baseline_y + (source_y - (top + base) / 2) * scale
         draw_args = (
             left - 2, SHEET_HEIGHT - base - 2, width, height, 0,
-            'h' if direction < 0 else '', game_world.screen_x(center_x), center_y,
+            'h' if direction < 0 else '', game_world.screen_x(center_x), game_world.screen_y(center_y),
             width * scale, height * scale)
         self.image.clip_composite_draw(*draw_args)
         if flash and name != 'death':

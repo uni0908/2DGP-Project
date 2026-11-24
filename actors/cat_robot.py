@@ -73,7 +73,7 @@ class CatRobot:
             self.fire_timer += self.FIRE_INTERVAL
 
     def draw(self):
-        left, bottom, right, top = game_world.screen_bb(self.get_bb())
+        left, bottom, right, top = self.get_bb()
         firing = self.shot_elapsed < FIRE_DURATION
         direction = self.shot_direction if firing else -1 if self.player.x < self.x else 1
         flash = (self.hit_elapsed < self.HIT_DURATION
@@ -82,6 +82,7 @@ class CatRobot:
                                      self.shot_elapsed if firing else self.animation_time,
                                      self.x, bottom, direction, flash=flash)
         top = max(top, drawn_top)
+        left, bottom, right, top = game_world.screen_bb((left, bottom, right, top))
         if self.engaged and self.fire_timer <= self.CHARGE_TIME:
             muzzle_x = game_world.screen_x(self.x + direction * 60)
             pico2d.draw_rectangle(muzzle_x - 4, bottom + 62, muzzle_x + 4, bottom + 70,

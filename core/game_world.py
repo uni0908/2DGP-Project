@@ -6,15 +6,20 @@ PROJECTILES = 2
 EFFECTS = 3
 _layers = [[], [], [], []]
 camera_x = 0.0
+camera_y = 0.0
 
 
 def screen_x(world_x):
     return world_x - camera_x
 
 
+def screen_y(world_y):
+    return world_y - camera_y
+
+
 def screen_bb(bounds):
     left, bottom, right, top = bounds
-    return (screen_x(left), bottom, screen_x(right), top)
+    return (screen_x(left), screen_y(bottom), screen_x(right), screen_y(top))
 
 
 def add_object(obj, layer):
@@ -33,8 +38,9 @@ def remove_object(obj):
 
 
 def clear():
-    global camera_x
+    global camera_x, camera_y
     camera_x = 0.0
+    camera_y = 0.0
     for layer in _layers:
         layer.clear()
 

@@ -63,7 +63,7 @@ class BossSprite:
         baseline = frame['bounds_top_left'][3] if name.startswith('crouch_') else reference[3]
         center_y = bottom + (baseline - height / 2) * scale
         self.image(frame['sheet']).clip_draw(
-            *frame['rect_pico2d'], game_world.screen_x(center_x), center_y,
+            *frame['rect_pico2d'], game_world.screen_x(center_x), game_world.screen_y(center_y),
             width * scale, height * scale)
 
     def draw_effect(self, name, elapsed, x, y, width, height, angle=0):
@@ -80,7 +80,7 @@ class BossSprite:
         cell_x, cell_y, _, cell_h = frame['rect_pico2d']
         self.image(frame['sheet']).clip_composite_draw(
             cell_x + left, cell_y + cell_h - bottom, right - left, bottom - top,
-            angle, '', game_world.screen_x(x), y, width, height)
+            angle, '', game_world.screen_x(x), game_world.screen_y(y), width, height)
 
 
 class BossDeath:

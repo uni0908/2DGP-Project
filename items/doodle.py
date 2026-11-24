@@ -33,7 +33,7 @@ class Doodle:
     def draw(self):
         if Doodle.image is None:
             Doodle.image = pico2d.load_image(str(self.IMAGE_PATH))
-        Doodle.image.draw(game_world.screen_x(self.x), self.y, self.WIDTH, self.HEIGHT)
+        Doodle.image.draw(game_world.screen_x(self.x), game_world.screen_y(self.y), self.WIDTH, self.HEIGHT)
 
 
 def overlaps(a, b):

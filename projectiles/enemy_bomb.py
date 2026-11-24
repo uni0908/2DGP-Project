@@ -29,11 +29,12 @@ class BombExplosion:
 
     def draw(self):
         x = game_world.screen_x(self.x)
+        y = game_world.screen_y(self.y)
         radius = self.RADIUS * (1 - .4 * self.elapsed / self.DURATION)
-        pico2d.draw_rectangle(x - radius, self.y - radius, x + radius, self.y + radius,
+        pico2d.draw_rectangle(x - radius, y - radius, x + radius, y + radius,
                               235, 125, 40)
-        pico2d.draw_rectangle(x - radius / 2, self.y - radius / 2,
-                              x + radius / 2, self.y + radius / 2,
+        pico2d.draw_rectangle(x - radius / 2, y - radius / 2,
+                              x + radius / 2, y + radius / 2,
                               250, 195, 70, filled=True)
 
 
@@ -85,11 +86,12 @@ class ArcBomb:
     def draw(self):
         # 착탄 범위를 바닥에 미리 표시하고 발사 이후에는 위치를 바꾸지 않는다.
         target = game_world.screen_x(self.target_x)
-        pico2d.draw_rectangle(target - BombExplosion.RADIUS, self.ground_y + 1,
-                              target + BombExplosion.RADIUS, self.ground_y + 4,
+        ground = game_world.screen_y(self.ground_y)
+        pico2d.draw_rectangle(target - BombExplosion.RADIUS, ground + 1,
+                              target + BombExplosion.RADIUS, ground + 4,
                               200, 85, 45, filled=True)
-        pico2d.draw_rectangle(target - 3, self.ground_y + 1, target + 3,
-                              self.ground_y + 12, 200, 85, 45, filled=True)
+        pico2d.draw_rectangle(target - 3, ground + 1, target + 3,
+                              ground + 12, 200, 85, 45, filled=True)
         left, bottom, right, top = game_world.screen_bb(self.get_bb())
         pico2d.draw_rectangle(left, bottom, right, top, 65, 60, 80, filled=True)
         pico2d.draw_rectangle(left + 8, top, left + 12, top + 6,

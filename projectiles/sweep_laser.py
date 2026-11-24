@@ -59,7 +59,6 @@ class SweepLaser:
                                          (self.left + self.right) / 2, self.y,
                                          self.right - self.left, self.THICKNESS)
             return
-        pico2d.draw_rectangle(self.left, self.y - self.THICKNESS / 2,
-                              self.right, self.y + self.THICKNESS / 2,
-                              30, 210, 230, filled=True)
-        pico2d.draw_line(self.left, self.y, self.right, self.y, 230, 255, 255)
+        pico2d.draw_rectangle(*game_world.screen_bb(self.get_bb()), 30, 210, 230, filled=True)
+        pico2d.draw_line(game_world.screen_x(self.left), game_world.screen_y(self.y),
+                         game_world.screen_x(self.right), game_world.screen_y(self.y), 230, 255, 255)
