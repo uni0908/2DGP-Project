@@ -1,9 +1,9 @@
 """화면 양옆에서 진입해 패링 탄을 제공하고 시간제로 퇴장하는 적."""
 
 import math
-import pico2d
 from core import game_world
 from projectiles.bullet import Bullet
+from graphics.parry_flyer_sprite import ParryFlyerSprite, FIRE_TIME
 
 
 class ParryFlyer:
@@ -28,6 +28,8 @@ class ParryFlyer:
         self.fire_timer = self.FIRST_SHOT
         self.shots = 0
         self.hit_time = 1.0
+        self.sprite = ParryFlyerSprite()
+        self.shot_pose_time = None
 
     @property
     def outside_x(self):
@@ -46,9 +48,11 @@ class ParryFlyer:
             self.hit_time = 0.0
 
     def fire(self):
+        self.shot_pose_time = FIRE_TIME
         reward = (None, 'doodle', None, 'eraser')[self.shots % 4]
-        dx, dy = self.player.x - self.x, self.player.y - self.y
-        shot = Bullet(self.x, self.y, dx, 'enemy', self.player.world_width,
+        x, y = self.sprite.muzzle(self)
+        dx, dy = self.player.x - x, self.player.y - y
+        shot = Bullet(x, y, dx, 'enemy', self.player.world_width,
                       parry_reward=reward, direction_y=dy)
         shot.speed = 180 if reward else 230
         game_world.add_object(shot, game_world.PROJECTILES)
@@ -65,6 +69,8 @@ class ParryFlyer:
             step = min(remaining, max(0, duration - self.state_time))
             self.state_time += step
             self.hit_time += step
+            if self.shot_pose_time is not None:
+                self.shot_pose_time += step
             if self.state == 'hover':
                 self.screen_x = self.anchor_x
                 self.y = self.base_y + self.BOB_AMPLITUDE * math.sin(self.state_time * 2)
@@ -92,12 +98,7 @@ class ParryFlyer:
                     game_world.remove_object(self)
 
     def draw(self):
-        left, bottom, right, top = game_world.screen_bb(self.get_bb())
-        color = (115, 155, 170) if self.hit_time < .04 else (70, 125, 155)
-        pico2d.draw_rectangle(left, bottom, right, top, *color, filled=True)
-        pico2d.draw_rectangle(left + 12, top - 16, right - 12, top - 7, 210, 235, 225, filled=True)
-        pico2d.draw_line(left - 8, bottom + 8, left, bottom + 14, 45, 80, 100)
-        pico2d.draw_line(right, bottom + 14, right + 8, bottom + 8, 45, 80, 100)
+        self.sprite.draw(self)
 
 
 class ParryFlyerSpawner:

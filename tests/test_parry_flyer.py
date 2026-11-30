@@ -102,11 +102,31 @@ class ParryFlyerTests(unittest.TestCase):
 
     def test_primitive_renders_and_death_freezes_enemy(self):
         enemy = self.flyer()
-        with patch('pico2d.draw_rectangle'), patch('pico2d.draw_line'):
+        with patch('pico2d.load_image') as load:
             enemy.draw()
+            load.return_value.clip_composite_draw.assert_called_once()
         self.player.hp = 0
         enemy.update(100)
         self.assertEqual(enemy.state_time, 0)
+
+    def test_shooter_faces_target_and_fires_from_frame_two_muzzle(self):
+        enemy = self.flyer()
+        enemy.update(enemy.ENTRY_TIME)
+        for direction in (-1, 1):
+            self.player.x = enemy.x + direction * 100
+            enemy.fire()
+            shot = game_world.objects(game_world.PROJECTILES)[-1]
+            self.assertEqual(enemy.sprite.frame(enemy)['index'], 2)
+            self.assertAlmostEqual(shot.x, enemy.x + direction * 29)
+            self.assertAlmostEqual(shot.y, enemy.y + .25)
+            with patch('pico2d.load_image') as load:
+                enemy.sprite.image = None
+                enemy.draw()
+                args = load.return_value.clip_composite_draw.call_args.args
+                self.assertEqual(args[5], 'h' if direction < 0 else '')
+        enemy.shot_pose_time = .6
+        enemy.fire_timer = .8
+        self.assertEqual(enemy.sprite.frame(enemy)['index'], 0)
 
 
 class ParryFlyerModeTests(unittest.TestCase):

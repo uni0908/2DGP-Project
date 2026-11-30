@@ -1,0 +1,225 @@
+{
+  "image": "air-shooter.png",
+  "image_size": {
+    "width": 1536,
+    "height": 1024
+  },
+  "layout": {
+    "columns": 6,
+    "rows": 1,
+    "cell_width": 256,
+    "cell_height": 224,
+    "row_top": 392
+  },
+  "coordinates": "Anchors are clip-local, top-left origin, x right, y down. *_pico2d uses bottom-left origin.",
+  "facing": "right",
+  "recommended_draw_size": {
+    "width": 64,
+    "height": 56
+  },
+  "collision_size": {
+    "width": 56,
+    "height": 40
+  },
+  "render_alignment": "Place body_center on enemy world position; do not place clip center there. At scale 0.25, draw center = world body center + (4.5,2).",
+  "flip": "Horizontal flip inside cell: anchor x becomes 256-x; keep world body center fixed.",
+  "animations": {
+    "shoot": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 12,
+      "loop": false,
+      "fire_frame": 2,
+      "return_to_frame": 0
+    },
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "phase": "idle",
+      "clip_top_left": {
+        "x": 0,
+        "y": 392,
+        "w": 256,
+        "h": 224
+      },
+      "clip_pico2d": {
+        "left": 0,
+        "bottom": 408,
+        "width": 256,
+        "height": 224
+      },
+      "body_center": {
+        "x": 110,
+        "y": 120
+      },
+      "muzzle": {
+        "x": 240,
+        "y": 119
+      },
+      "muzzle_pico2d": {
+        "x": 240,
+        "y": 105
+      }
+    },
+    {
+      "index": 1,
+      "phase": "prepare",
+      "clip_top_left": {
+        "x": 256,
+        "y": 392,
+        "w": 256,
+        "h": 224
+      },
+      "clip_pico2d": {
+        "left": 256,
+        "bottom": 408,
+        "width": 256,
+        "height": 224
+      },
+      "body_center": {
+        "x": 110,
+        "y": 120
+      },
+      "muzzle": {
+        "x": 238,
+        "y": 119
+      },
+      "muzzle_pico2d": {
+        "x": 238,
+        "y": 105
+      }
+    },
+    {
+      "index": 2,
+      "phase": "fire_recoil",
+      "clip_top_left": {
+        "x": 512,
+        "y": 392,
+        "w": 256,
+        "h": 224
+      },
+      "clip_pico2d": {
+        "left": 512,
+        "bottom": 408,
+        "width": 256,
+        "height": 224
+      },
+      "body_center": {
+        "x": 110,
+        "y": 120
+      },
+      "muzzle": {
+        "x": 226,
+        "y": 119
+      },
+      "muzzle_pico2d": {
+        "x": 226,
+        "y": 105
+      }
+    },
+    {
+      "index": 3,
+      "phase": "recover",
+      "clip_top_left": {
+        "x": 768,
+        "y": 392,
+        "w": 256,
+        "h": 224
+      },
+      "clip_pico2d": {
+        "left": 768,
+        "bottom": 408,
+        "width": 256,
+        "height": 224
+      },
+      "body_center": {
+        "x": 110,
+        "y": 120
+      },
+      "muzzle": {
+        "x": 239,
+        "y": 119
+      },
+      "muzzle_pico2d": {
+        "x": 239,
+        "y": 105
+      }
+    },
+    {
+      "index": 4,
+      "phase": "recover",
+      "clip_top_left": {
+        "x": 1024,
+        "y": 392,
+        "w": 256,
+        "h": 224
+      },
+      "clip_pico2d": {
+        "left": 1024,
+        "bottom": 408,
+        "width": 256,
+        "height": 224
+      },
+      "body_center": {
+        "x": 110,
+        "y": 120
+      },
+      "muzzle": {
+        "x": 238,
+        "y": 119
+      },
+      "muzzle_pico2d": {
+        "x": 238,
+        "y": 105
+      }
+    },
+    {
+      "index": 5,
+      "phase": "idle",
+      "clip_top_left": {
+        "x": 1280,
+        "y": 392,
+        "w": 256,
+        "h": 224
+      },
+      "clip_pico2d": {
+        "left": 1280,
+        "bottom": 408,
+        "width": 256,
+        "height": 224
+      },
+      "body_center": {
+        "x": 110,
+        "y": 120
+      },
+      "muzzle": {
+        "x": 240,
+        "y": 119
+      },
+      "muzzle_pico2d": {
+        "x": 240,
+        "y": 105
+      }
+    }
+  ],
+  "notes": [
+    "Only one shooting row; idle references the first frame.",
+    "Movement, vertical float, bullets, hit flashing and timed departure remain code responsibilities.",
+    "Generated raster has fixed outer body bounds across frames; crayon texture may vary slightly.",
+    "Muzzle anchors are measured approximate centers of cannon opening."
+  ]
+}
