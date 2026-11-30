@@ -47,6 +47,7 @@ class Boss2:
         self.rush_distance = 0.0
         self.sprite = None
         self.last_radial_shot_time = None
+        self.last_homing_shot_time = None
 
     @property
     def attack_name(self):
@@ -139,6 +140,7 @@ class Boss2:
                      for obj in game_world.objects(game_world.PROJECTILES))
         if active >= self.MAX_HOMING:
             return None
+        self.last_homing_shot_time = self.elapsed
         missile = ArenaHomingMissile(self.x, self.y, self.player, self.world_width, self.world_height,
                                      reward='eraser' if self.shots % 2 else None)
         game_world.add_object(missile, game_world.PROJECTILES)
@@ -224,4 +226,8 @@ class Boss2:
         radial_elapsed = (self.elapsed - self.last_radial_shot_time
                           if self.last_radial_shot_time is not None and self.state == 'radial'
                           else None)
-        self.sprite.draw(self.x, self.y, self.elapsed, radial_elapsed=radial_elapsed)
+        homing_elapsed = (self.elapsed - self.last_homing_shot_time
+                          if self.last_homing_shot_time is not None and self.state == 'homing'
+                          else None)
+        self.sprite.draw(self.x, self.y, self.elapsed, radial_elapsed=radial_elapsed,
+                         homing_elapsed=homing_elapsed)

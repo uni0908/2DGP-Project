@@ -28,3 +28,22 @@ class Boss2SpriteTests(unittest.TestCase):
         boss.elapsed = 12.2
         boss.fire_radial()
         self.assertEqual(boss.last_radial_shot_time, 12.2)
+
+    def test_homing_animates_only_real_shots_and_returns_to_idle(self):
+        boss = Boss2(Player(120, 144, 960, 1080))
+        sprite = Boss2Sprite()
+        sprite.image = Mock()
+        for index in range(boss.MAX_HOMING):
+            boss.elapsed = index * 2
+            self.assertIsNotNone(boss.fire_homing())
+            self.assertEqual(boss.last_homing_shot_time, boss.elapsed)
+        last_shot = boss.last_homing_shot_time
+        boss.elapsed += 2
+        self.assertIsNone(boss.fire_homing())
+        self.assertEqual(boss.last_homing_shot_time, last_shot)
+        for time, animation, index in ((0, 'homing_attack', 0), (.25, 'homing_attack', 4),
+                                        (.5, 'idle', 4)):
+            sprite.draw(700, 970, time, homing_elapsed=time)
+            args = sprite.image.clip_draw.call_args.args
+            self.assertEqual(args[:4], tuple(DATA['animations'][animation]['frames'][index]['rect_pico2d']))
+            self.assertEqual(args[6:], (512 * SCALE, 512 * SCALE))
