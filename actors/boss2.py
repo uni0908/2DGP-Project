@@ -10,12 +10,15 @@ from projectiles.boss2_patterns import radial_burst, ArenaHomingMissile
 class Boss2:
     WIDTH, HEIGHT = 112, 112
     MAX_HP = 100
-    FIRST_SHOT_DELAY = 1.0
+    FIRST_SHOT_DELAY = 2.0
     SHOT_WARNING = .65
-    RADIAL_INTERVAL = 1.4
-    HOMING_INTERVAL = 1.2
+    RADIAL_INTERVAL = 2.2
+    HOMING_INTERVAL = 2.0
     SHOTS_PER_PATTERN = 2
-    PATTERN_RECOVERY = 1.0
+    PATTERN_RECOVERY = 2.0
+    ATTACK_PREPARATION = 1.2
+    ENTRY_TIME = 1.5
+    ARRIVAL_HOLD = 1.5
     MAX_HOMING = 4
     MIN_VISIBLE_TIME = 2.0
     CHARGE_TIME = .75
@@ -46,7 +49,8 @@ class Boss2:
     @property
     def attack_name(self):
         return {'radial': '방사형 탄막', 'homing': '유도탄', 'charge': '대각선 돌진 예고',
-                'rush': '대각선 돌진', 'vanish': '재등장 준비'}.get(self.state, '이동')
+                'rush': '대각선 돌진', 'vanish': '재등장 준비',
+                'enter': '천천히 복귀', 'settle': '공격 준비'}.get(self.state, '이동')
 
     @property
     def shot_warning(self):
@@ -102,13 +106,24 @@ class Boss2:
             elif self.state == 'vanish':
                 if self.state_time >= self.VANISH_TIME:
                     self.reappear()
+            elif self.state == 'enter':
+                t = min(1.0, self.state_time / self.ENTRY_TIME)
+                t = t * t * (3 - 2 * t)
+                self.x = self.entry_start[0] + (self.entry_target[0] - self.entry_start[0]) * t
+                self.y = self.entry_start[1] + (self.entry_target[1] - self.entry_start[1]) * t
+                if self.state_time >= self.ENTRY_TIME:
+                    self.x, self.y = self.entry_target
+                    self.state, self.state_time = 'settle', 0.0
+            elif self.state == 'settle':
+                if self.state_time >= self.ARRIVAL_HOLD:
+                    self.begin_attack('radial')
             else:
                 self.update_attack(step)
             remaining -= step
 
     def begin_attack(self, name):
         self.state, self.state_time = name, 0.0
-        self.fire_timer, self.shots = .8, 0
+        self.fire_timer, self.shots = self.ATTACK_PREPARATION, 0
 
     def fire_radial(self):
         bullets = radial_burst(self.x, self.y, self.player, self.world_width, self.world_height,
@@ -181,8 +196,13 @@ class Boss2:
             self.x = 760 if self.player.x < self.world_width / 2 else 200
             self.y = max(self.player.ground_y + 80,
                          min(self.world_height - 80, game_world.camera_y + 340))
+        self.entry_target = self.x, self.y
+        # 옆쪽 화면 밖에서 진입하고, 멈춘 뒤에도 반격할 시간을 준다.
+        self.entry_start = (-self.WIDTH if self.x < self.world_width / 2
+                            else self.world_width + self.WIDTH, self.y)
+        self.x, self.y = self.entry_start
         self.visible_time = 0.0
-        self.begin_attack('radial')
+        self.state, self.state_time = 'enter', 0.0
 
     def draw(self):
         if self.state == 'charge':

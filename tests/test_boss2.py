@@ -118,7 +118,7 @@ class Boss2Tests(unittest.TestCase):
         mode.update(mode.reveal.DURATION - .01)
         self.assertFalse(game_world.objects(game_world.PROJECTILES))
         mode.update(.01)
-        mode.update(.36)
+        mode.update(mode.enemy.FIRST_SHOT_DELAY - .64)
         self.assertTrue(mode.enemy.shot_warning)
         mode.update(.65)
         self.assertEqual(len(game_world.objects(game_world.PROJECTILES)), 8)
@@ -153,6 +153,13 @@ class Boss2Tests(unittest.TestCase):
         self.boss.update(self.boss.rush_distance / self.boss.RUSH_SPEED + .02)
         self.assertEqual(self.boss.state, 'vanish')
         self.boss.update(self.boss.VANISH_TIME + .01)
+        self.assertEqual(self.boss.state, 'enter')
+        self.assertFalse(self.boss.is_visible)
+        self.boss.update(self.boss.ENTRY_TIME / 2)
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        self.boss.update(self.boss.ENTRY_TIME / 2 + .02)
+        self.assertEqual(self.boss.state, 'settle')
+        self.boss.update(self.boss.ARRIVAL_HOLD + .02)
 
     def test_charge_requires_visible_counterattack_window(self):
         self.boss.enabled = True
@@ -163,6 +170,26 @@ class Boss2Tests(unittest.TestCase):
         self.assertFalse(self.boss.start_charge())
         self.boss.visible_time = 2
         self.assertTrue(self.boss.start_charge())
+
+    def test_return_moves_in_then_waits_before_firing(self):
+        self.boss.enabled, self.boss.rush_count = True, 1
+        game_world.camera_y = 540
+        self.boss.reappear()
+        start_x = self.boss.x
+        target_x = self.boss.entry_target[0]
+        self.assertFalse(self.boss.is_visible)
+        self.boss.update(self.boss.ENTRY_TIME / 2)
+        self.assertAlmostEqual(self.boss.x, (start_x + target_x) / 2, delta=.001)
+        self.assertTrue(self.boss.is_visible)
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        self.boss.update(self.boss.ENTRY_TIME / 2 + .02)
+        self.assertEqual(self.boss.state, 'settle')
+        position = self.boss.x, self.boss.y
+        self.boss.update(self.boss.ARRIVAL_HOLD - .1)
+        self.assertEqual((self.boss.x, self.boss.y), position)
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        self.boss.update(.2 + self.boss.ATTACK_PREPARATION)
+        self.assertEqual(len(game_world.objects(game_world.PROJECTILES)), 8)
 
     def test_rush_path_is_locked_diagonal_and_straight(self):
         self.prepare_charge()
@@ -188,7 +215,7 @@ class Boss2Tests(unittest.TestCase):
         self.assertFalse(self.boss.is_visible)
         self.assertEqual(self.boss.y, 254)
         self.assertEqual(self.boss.state, 'radial')
-        self.boss.update(.81)
+        self.boss.update(self.boss.ATTACK_PREPARATION + .01)
         self.assertEqual(len(game_world.objects(game_world.PROJECTILES)), 8)
 
     def test_height_zones_have_gap_and_lower_player_selects_upper_exit(self):
@@ -225,7 +252,9 @@ class Boss2Tests(unittest.TestCase):
         self.boss.enabled = True
         game_world.camera_y = 540
         self.player.y = 800
-        self.boss.update(6.5)
+        self.boss.update(self.boss.FIRST_SHOT_DELAY + self.boss.RADIAL_INTERVAL
+                         + 2 * self.boss.PATTERN_RECOVERY + self.boss.ATTACK_PREPARATION
+                         + self.boss.HOMING_INTERVAL + .02)
         self.assertEqual(self.boss.state, 'charge')
 
     def test_boss_death_stops_all_new_attacks_and_contact(self):
@@ -240,9 +269,10 @@ class Boss2Tests(unittest.TestCase):
         self.player.y, game_world.camera_y = 300, 84
         self.boss.enabled, self.boss.rush_count, self.boss.next_zone = True, 2, 'upper'
         self.boss.reappear()
+        self.boss.update(self.boss.ENTRY_TIME + self.boss.ARRIVAL_HOLD + .04)
         self.assertEqual(self.boss.y, 970)
         self.assertFalse(self.boss.is_visible)
-        self.boss.update(.81)
+        self.boss.update(self.boss.ATTACK_PREPARATION + .01)
         self.assertEqual(self.boss.state, 'radial')
 
     def test_actual_rush_body_hits_player_on_locked_path(self):
