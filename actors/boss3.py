@@ -7,7 +7,7 @@ from graphics.ufo_projectile_sprite import UFOLaserEffects as LaserEffects
 
 
 class Boss3:
-    MAX_HP = 200
+    MAX_HP = 5  # 처치 연출 확인용 임시 값. 기본 밸런스 값은 200.
     WIDTH, HEIGHT = 216, 168
     PHASE_CHANGE_TIME = 2.5
     team = 'enemy'
@@ -74,8 +74,8 @@ class Boss3:
             return
         self.hit_time = 0.0
         # 한 발로 전환 구간을 건너뛰지 않도록 1페이즈 체력은 절반에서 멈춘다.
-        self.hp = max(self.MAX_HP / 2 if self.phase == 1 else 0, self.hp - amount)
-        if self.phase == 1 and self.hp <= self.MAX_HP / 2:
+        self.hp = max(self.MAX_HP // 2 if self.phase == 1 else 0, self.hp - amount)
+        if self.phase == 1 and self.hp <= self.MAX_HP // 2:
             self.change_time = 0.0
             self.change_start = self.x, self.y
             self.player.clear_input()

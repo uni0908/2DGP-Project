@@ -25,7 +25,7 @@ class Boss3Tests(unittest.TestCase):
         old_shot = Bullet(400, 300, -1, 'enemy', 960)
         game_world.add_object(old_shot, game_world.PROJECTILES)
         boss.take_damage(500)
-        self.assertEqual(boss.hp, 100)
+        self.assertEqual(boss.hp, boss.MAX_HP // 2)
         self.assertFalse(game_world.objects(game_world.PROJECTILES))
         self.assertFalse(old_shot.active)
         self.assertFalse(boss.bullet_vulnerable)
@@ -41,14 +41,14 @@ class Boss3Tests(unittest.TestCase):
         player.y = 800
         mode.update(0)
         boss.take_damage(1)
-        self.assertEqual(boss.hp, 99)
+        self.assertEqual(boss.hp, boss.MAX_HP // 2 - 1)
 
     def test_phase_change_ignores_attack_input_and_restarts_cleanly(self):
         mode.enemy.take_damage(100)
         mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_s)])
         self.assertEqual(mode.player.doodle_count, 10)
         mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_r)])
-        self.assertEqual((mode.enemy.phase, mode.enemy.hp, mode.player.world_height), (1, 200, 540))
+        self.assertEqual((mode.enemy.phase, mode.enemy.hp, mode.player.world_height), (1, mode.enemy.MAX_HP, 540))
         self.assertEqual(game_world.camera_y, 0)
 
     def test_ufo_body_and_laser_effect_render(self):
@@ -88,7 +88,7 @@ class Boss3Tests(unittest.TestCase):
         self.assertTrue(mode.enemy.death_finished)
         self.assertFalse(game_world.objects(game_world.EFFECTS))
         mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_r)])
-        self.assertEqual((mode.enemy.phase, mode.enemy.hp), (1, 200))
+        self.assertEqual((mode.enemy.phase, mode.enemy.hp), (1, mode.enemy.MAX_HP))
         self.assertIsNone(mode.enemy.death_effect)
 
     def test_wave_moves_forward_and_oscillates_without_following_player(self):
