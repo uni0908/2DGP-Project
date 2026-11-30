@@ -2,8 +2,7 @@
 
 import pico2d
 from core import game_world
-from actors.boss1 import Boss1
-from actors.boss2 import Boss2
+from actors.ufo_phases import UFOPhase1, UFOPhase2
 
 
 class LaserEffects:
@@ -29,12 +28,12 @@ class Boss3:
         self.hit_time = 1.0
 
     def make_phase1(self):
-        engine = Boss1(960, 540, self.player.ground_y)
+        engine = UFOPhase1(self.player.ground_y)
         engine.sprite = LaserEffects()
         return engine
 
     def make_phase2(self):
-        engine = Boss2(self.player)
+        engine = UFOPhase2(self.player)
         engine.enabled = True
         return engine
 
@@ -79,6 +78,7 @@ class Boss3:
             self.change_start = self.x, self.y
             self.player.clear_input()
             for obj in game_world.objects(game_world.PROJECTILES):
+                obj.active = False
                 game_world.remove_object(obj)
             self.player.world_height = 1080
         elif self.hp <= 0:
@@ -103,6 +103,8 @@ class Boss3:
         self.engine.update(dt)
 
     def draw(self):
+        if hasattr(self.engine, 'draw_telegraph'):
+            self.engine.draw_telegraph()
         if not self.is_visible:
             return
         left, bottom, right, top = game_world.screen_bb(self.get_bb())

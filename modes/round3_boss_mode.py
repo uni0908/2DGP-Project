@@ -89,7 +89,8 @@ def update(dt):
     if enemy.change_time is not None:
         # 플레이어→상단 UFO→플레이어. 월드 이동과 카메라는 서로 독립한다.
         t = enemy.change_time / enemy.PHASE_CHANGE_TIME
-        camera.y = 540 * (1 - abs(2 * t - 1))
+        travel = 1 - abs(2 * t - 1)
+        camera.y = 540 * travel * travel * (3 - 2 * travel)
     elif enemy.phase == 2:
         camera.follow(player.y)
     else:
