@@ -48,12 +48,13 @@ class ParryTests(unittest.TestCase):
         self.player.attempt_parry()
         self.assertFalse(bullet.active)
         self.assertEqual(self.player.eraser_count, 11)
-        self.assertEqual(self.player.velocity_y, self.player.JUMP_SPEED)
+        self.assertAlmostEqual(self.player.velocity_y ** 2 / (2 * self.player.GRAVITY),
+                               self.player.JUMP_SPEED ** 2 / (2 * self.player.GRAVITY) / 2)
         self.assertEqual(self.player.parry_timer, 0)
         bullet.update(.5)
         self.assertEqual(self.player.eraser_count, 11)
         self.release()
-        self.assertEqual(self.player.velocity_y, self.player.JUMP_SPEED)
+        self.assertEqual(self.player.velocity_y, self.player.PARRY_BOUNCE_SPEED)
 
     def test_bullet_arrives_during_short_window(self):
         self.arm()

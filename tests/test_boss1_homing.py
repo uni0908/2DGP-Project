@@ -75,7 +75,7 @@ class Boss1HomingTests(unittest.TestCase):
         self.player.handle_event(SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_SPACE))
         self.assertFalse(missile.active)
         self.assertEqual(self.player.doodle_count, 11)
-        self.assertEqual(self.player.velocity_y, self.player.JUMP_SPEED)
+        self.assertEqual(self.player.velocity_y, self.player.PARRY_BOUNCE_SPEED)
         self.boss.update(.5)
         self.assertEqual(self.boss.state, 'homing_recover')
         self.assertFalse(game_world.objects(game_world.PROJECTILES))

@@ -17,6 +17,7 @@ class Player:
     DASH_DISTANCE = 140.0
     DASH_SPEED = DASH_DISTANCE / DASH_DURATION
     JUMP_SPEED = 820.0  # 최대 상승량 약 187px: 바닥 y=80에서 발이 화면 중앙에 도달
+    PARRY_BOUNCE_SPEED = JUMP_SPEED / (2.0 ** 0.5)  # 패링 상승 높이는 기존의 절반(약 93px)
     SHORT_JUMP_SPEED = 180.0
     GRAVITY = 1800.0  # 임시 값: 초당 픽셀/초
     INITIAL_DOODLES = 10
@@ -143,7 +144,7 @@ class Player:
         # 입력 한 번에 한 발만 패링하며 연속 성공하려면 다시 눌러야 한다.
         bullet.active = False
         game_world.remove_object(bullet)
-        self.velocity_y = self.JUMP_SPEED
+        self.velocity_y = self.PARRY_BOUNCE_SPEED
         self.jump_cut_available = False
         self.parry_timer = 0.0
         self.grounded = False
