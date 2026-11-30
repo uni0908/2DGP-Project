@@ -1,8 +1,9 @@
-"""UFO 보스의 공용 체력과 두 페이즈. 외형은 임시 도형이다."""
+"""UFO 보스의 공용 체력과 두 페이즈."""
 
 import pico2d
 from core import game_world
 from actors.ufo_phases import UFOPhase1, UFOPhase2
+from graphics.ufo_sprite import UFOSprite
 
 
 class LaserEffects:
@@ -26,6 +27,8 @@ class Boss3:
         self.change_time = None
         self.engine = self.make_phase1()
         self.hit_time = 1.0
+        self.visual_time = 0.0
+        self.sprite = UFOSprite()
 
     def make_phase1(self):
         engine = UFOPhase1(self.player.ground_y)
@@ -89,6 +92,7 @@ class Boss3:
             return
         dt = max(0, dt)
         self.hit_time += dt
+        self.visual_time += dt
         if self.change_time is not None:
             self.change_time += dt
             t = min(1, self.change_time / self.PHASE_CHANGE_TIME)
@@ -107,10 +111,4 @@ class Boss3:
             self.engine.draw_telegraph()
         if not self.is_visible:
             return
-        left, bottom, right, top = game_world.screen_bb(self.get_bb())
-        color = (110, 185, 185) if self.hit_time < .05 else (65, 145, 165)
-        middle = (bottom + top) / 2
-        pico2d.draw_rectangle(left + 36, middle, right - 36, top, 100, 180, 205, filled=True)
-        pico2d.draw_rectangle(left, bottom + 12, right, middle + 8, *color, filled=True)
-        for x in (left + 30, (left + right) / 2, right - 30):
-            pico2d.draw_rectangle(x - 8, bottom + 20, x + 8, bottom + 30, 230, 230, 130, filled=True)
+        self.sprite.draw(self.x, self.y, self.phase, self.visual_time, hit=self.hit_time < .05)

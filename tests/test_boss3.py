@@ -51,10 +51,11 @@ class Boss3Tests(unittest.TestCase):
         self.assertEqual((mode.enemy.phase, mode.enemy.hp, mode.player.world_height), (1, 200, 540))
         self.assertEqual(game_world.camera_y, 0)
 
-    def test_primitive_ufo_and_laser_effect_render(self):
+    def test_ufo_body_and_laser_effect_render(self):
         mode.enemy.update(.01)
-        with patch.object(mode.player, 'draw'), patch('pico2d.draw_rectangle'), patch('pico2d.draw_line'):
+        with patch.object(mode.player, 'draw'), patch('pico2d.load_image') as load, patch('pico2d.draw_rectangle'), patch('pico2d.draw_line'):
             game_world.draw()
+            load.return_value.clip_draw.assert_called_once()
 
     def test_death_stops_combat(self):
         self.phase2()
