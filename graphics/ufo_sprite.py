@@ -1,4 +1,4 @@
-"""UFO v4의 정렬된 대기 포즈와 연속 부유 표시."""
+"""UFO v5 크레용 시트의 정렬된 대기 포즈와 연속 부유 표시."""
 
 import json
 import math
@@ -6,7 +6,7 @@ import pico2d
 from core import game_world
 from core.paths import PROJECT_ROOT
 
-ASSET_DIR = PROJECT_ROOT / 'output/ufo-boss-final-v4'
+ASSET_DIR = PROJECT_ROOT / 'output/ufo-boss-final-v5'
 DATA = json.loads((ASSET_DIR / 'ufo-boss-animations.json').read_text(encoding='utf-8-sig'))
 
 
