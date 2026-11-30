@@ -8,7 +8,6 @@ from core.camera import VerticalCamera, BossRevealCamera
 from actors.player import Player
 from actors.boss2 import Boss2
 from actors import player_actions
-from items.platform import Platform
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
 
@@ -16,7 +15,6 @@ from graphics.player_hud import PlayerHealthBar
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
 WORLD_WIDTH, WORLD_HEIGHT = 960, 1080
 GROUND_Y = 144
-PLATFORMS = ((320, 264), (510, 394))
 background = FlatArenaBackground()
 health_bar = PlayerHealthBar()
 player = camera = font = None
@@ -34,8 +32,6 @@ def enter(player_state=None):
         player.eraser_count = player_state['eraser_count']
     camera = VerticalCamera(WINDOW_HEIGHT, WORLD_HEIGHT)
     game_world.add_object(player, game_world.ACTORS)
-    for x, top in PLATFORMS:
-        game_world.add_object(Platform(x, top), game_world.TERRAIN)
     enemy = Boss2(player, WORLD_WIDTH, WORLD_HEIGHT)
     game_world.add_object(enemy, game_world.ACTORS)
     reveal = BossRevealCamera(0, WORLD_HEIGHT - WINDOW_HEIGHT)
