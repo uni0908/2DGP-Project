@@ -5,7 +5,7 @@ import json
 import pico2d
 from core.paths import PROJECT_ROOT
 from core import game_world
-ASSET_DIR = PROJECT_ROOT / 'output' / 'player-sprites-v5'
+ASSET_DIR = PROJECT_ROOT / 'output' / 'player-sprites-v6'
 DATA = json.loads((ASSET_DIR / 'player-sprites.json').read_text(encoding='utf-8-sig'))
 DISPLAY_HEIGHT = 80.0
 RENDER_SCALE = DISPLAY_HEIGHT / DATA['render_reference']['standing_source_height']
@@ -33,6 +33,8 @@ class PlayerSprite:
             return 'death'
         if player.hurt_timer > 0:
             return 'hurt'
+        if getattr(player, 'dashing', False):
+            return 'dash'
         if player.parry_feedback_timer > .65:
             return 'parry_success_launch'
         if player.parry_timer > 0:
@@ -63,6 +65,8 @@ class PlayerSprite:
 
     def current_frame(self, player):
         name = self.state(player)
+        if name == 'dash':
+            return self.frame(DATA['animations']['dash'], max(0, player.DASH_DURATION - player.dash_timer))
         return self.frame(DATA['animations'][name], self.elapsed if name == self.name else 0)
 
     @staticmethod

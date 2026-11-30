@@ -32,6 +32,16 @@ class PlayerSpriteTests(unittest.TestCase):
         player.velocity_y = -100
         self.assertEqual(PlayerSprite.state(player), 'fall_diagonal')
 
+    def test_dash_uses_six_frames_synced_to_physics_and_returns_to_normal(self):
+        player = self.player
+        player.start_dash()
+        self.assertEqual(PlayerSprite.state(player), 'dash')
+        for index in range(6):
+            player.dash_timer = player.DASH_DURATION - (index + .5) * .025
+            self.assertEqual(player.sprite.current_frame(player), DATA['animations']['dash']['frames'][index])
+        player.dash_timer = 0
+        self.assertEqual(PlayerSprite.state(player), 'idle_lowered')
+
     def test_sustained_fire_keeps_base_animation_across_shots(self):
         player = self.player
         for aim_keys, name in (((), 'idle_horizontal'),

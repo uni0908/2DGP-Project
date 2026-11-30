@@ -89,7 +89,7 @@ class DashTests(unittest.TestCase):
     def test_fire_pauses_then_resumes_without_releasing_a(self):
         self.key(pico2d.SDLK_a)
         self.key(pico2d.SDLK_LSHIFT)
-        self.assertEqual(PlayerSprite.state(self.player), 'run_lowered')
+        self.assertEqual(PlayerSprite.state(self.player), 'dash')
         self.player.update(.15)
         self.assertFalse(game_world.objects(game_world.PROJECTILES))
         self.player.update(.01)
