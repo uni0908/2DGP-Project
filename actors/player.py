@@ -5,6 +5,7 @@ from core import game_world
 from projectiles.bullet import Bullet
 from items.doodle import overlaps
 from graphics.player_sprite import PlayerSprite
+from items.powerups import KINDS, RAPID_INTERVAL, use_item
 
 
 class Player:
@@ -58,6 +59,21 @@ class Player:
         self.dash_timer = 0.0
         self.dash_direction = self.facing
         self.air_dash_used = False
+        self.inventory = dict.fromkeys(KINDS, 0)
+        self.shield_active = False
+        self.rapid_ammo = 0
+
+    def export_state(self):
+        return {'hp': self.hp, 'doodle_count': self.doodle_count, 'eraser_count': self.eraser_count,
+                'inventory': self.inventory.copy(), 'shield_active': self.shield_active,
+                'rapid_ammo': self.rapid_ammo}
+
+    def restore_state(self, state):
+        for name in ('hp', 'doodle_count', 'eraser_count'):
+            setattr(self, name, state[name])
+        self.inventory = {kind: max(0, state.get('inventory', {}).get(kind, 0)) for kind in KINDS}
+        self.shield_active = state.get('shield_active', False)
+        self.rapid_ammo = max(0, state.get('rapid_ammo', 0))
 
     @property
     def dashing(self):
@@ -78,6 +94,10 @@ class Player:
     def take_damage(self, amount):
         if self.hp <= 0 or self.invincibility_timer > 0 or amount <= 0:
             return
+        if self.shield_active:
+            self.shield_active = False
+            self.invincibility_timer = self.INVINCIBILITY_TIME
+            return
         self.hp = max(0, self.hp - amount)
         self.parry_timer = 0.0
         self.invincibility_timer = self.INVINCIBILITY_TIME
@@ -87,6 +107,9 @@ class Player:
 
     def handle_event(self, event):
         if event.type == pico2d.SDL_KEYDOWN:
+            item_keys = {pico2d.SDLK_1: 'shield', pico2d.SDLK_2: 'rapid', pico2d.SDLK_3: 'bomb'}
+            if event.key in item_keys and event.key not in self.pressed_keys:
+                use_item(self, item_keys[event.key])
             if event.key == pico2d.SDLK_LSHIFT and event.key not in self.pressed_keys:
                 self.start_dash()
             if event.key == pico2d.SDLK_DOWN and self.grounded:
@@ -225,7 +248,9 @@ class Player:
                                          self.world_width, direction_y=aim_y,
                                          world_height=self.world_height or 540),
                                   game_world.PROJECTILES)
-            self.fire_timer = self.FIRE_INTERVAL
+            if self.rapid_ammo > 0:
+                self.rapid_ammo -= 1
+            self.fire_timer = RAPID_INTERVAL if self.rapid_ammo > 0 else self.FIRE_INTERVAL
 
     def _move(self, dt, direction, terrain, speed=None):
         old_left, bottom, old_right, top = self.get_bb()
@@ -274,6 +299,9 @@ class Player:
         return blocked
 
     def draw(self):
+        if self.hp > 0 and self.shield_active:
+            pico2d.draw_circle(round(game_world.screen_x(self.x)), round(game_world.screen_y(self.y)),
+                               round(max(self.WIDTH, self.height) / 2 + 18), 65, 165, 220)
         if self.hp > 0 and self.invincibility_timer > 0 and int(self.invincibility_timer * 10) % 2 == 0:
             return
         self.sprite.draw(self)

@@ -9,6 +9,7 @@ from actors.boss3 import Boss3
 from actors import player_actions
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
+from items.powerups import draw_inventory
 
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
 GROUND_Y = 144
@@ -23,8 +24,7 @@ def enter(player_state=None):
     game_world.clear()
     player = Player(120, GROUND_Y, 960, world_height=540)
     if player_state:
-        for key in ('hp', 'doodle_count', 'eraser_count'):
-            setattr(player, key, player_state[key])
+        player.restore_state(player_state)
     enemy = Boss3(player)
     camera = VerticalCamera(540, 1080)
     game_world.add_object(player, game_world.ACTORS)
@@ -106,6 +106,7 @@ def draw():
     background.draw(rows=2 if enemy.phase == 2 or enemy.change_time is not None else 1)
     game_world.draw()
     health_bar.draw(player.hp)
+    draw_inventory(player, font)
     font.draw(260, 510, f'UFO · {enemy.phase}페이즈 · HP {int(enemy.hp)}/{enemy.MAX_HP}', (40, 55, 80))
     font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 55, 80))
     font.draw(260, 454, enemy.attack_name, (70, 65, 125))

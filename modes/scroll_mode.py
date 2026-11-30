@@ -14,6 +14,7 @@ from actors.scroll_enemy import OctopusSpawner
 from actors.frog_enemy import FrogEnemy
 from actors.cat_robot import CatRobot
 from actors.parry_flyer import ParryFlyerSpawner
+from items.powerups import place_pickups, draw_inventory
 
 health_bar = PlayerHealthBar()
 
@@ -42,6 +43,7 @@ def enter():
     player = Player(PLAYER_START_X, GROUND_Y, WORLD_WIDTH)
     camera = Camera(WINDOW_WIDTH, WORLD_WIDTH)
     game_world.add_object(player, game_world.ACTORS)
+    place_pickups(player, (520, 1120, 1460, 2100, 2400, 3040), GROUND_Y)
     for left, right in FROG_PATROLS:
         game_world.add_object(FrogEnemy(left, right, player, GROUND_Y), game_world.ACTORS)
     game_world.add_object(CatRobot(ROBOT_X, player, GROUND_Y, WINDOW_WIDTH), game_world.ACTORS)
@@ -110,8 +112,7 @@ def update(dt):
     if (not game_over and player.x >= WORLD_WIDTH - player.WIDTH / 2 - 0.001
             and not transition_requested and not robot_is_alive()):
         transition_requested = True
-        state = {'hp': player.hp, 'doodle_count': player.doodle_count,
-                 'eraser_count': player.eraser_count}
+        state = player.export_state()
         game_framework.change_mode(play_mode, player_state=state)
 
 
@@ -131,6 +132,7 @@ def draw():
     map_images[-1].clip_draw(int(camera.x), 0, WINDOW_WIDTH, WINDOW_HEIGHT,
                              WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2)
     health_bar.draw(player.hp)
+    draw_inventory(player, font)
     font.draw(520, WINDOW_HEIGHT - 28, '방향키 이동 / Space 점프 / A 사격', (45, 60, 50))
     font.draw(520, WINDOW_HEIGHT - 55, 'Shift 대시 / R 재시작 / Esc 종료', (60, 70, 60))
     font.draw(520, WINDOW_HEIGHT - 82, '낙서·지우개는 보스전에서 사용', (60, 70, 60))

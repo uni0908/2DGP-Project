@@ -10,6 +10,7 @@ from actors import player_actions
 from actors.boss1 import Boss1
 from graphics.player_hud import PlayerHealthBar
 from modes import round2_scroll_mode
+from items.powerups import draw_inventory
 
 health_bar = PlayerHealthBar()
 
@@ -38,9 +39,7 @@ def enter(player_state=None):
     game_world.clear()
     player = Player(120, GROUND_Y, WINDOW_WIDTH)
     if player_state is not None:
-        player.hp = player_state['hp']
-        player.doodle_count = player_state['doodle_count']
-        player.eraser_count = player_state['eraser_count']
+        player.restore_state(player_state)
     game_world.add_object(player, game_world.ACTORS)
     enemy = Boss1(WINDOW_WIDTH, WINDOW_HEIGHT, GROUND_Y, laser_only=LASER_TEST_MODE)
     game_world.add_object(enemy, game_world.ACTORS)
@@ -114,8 +113,7 @@ def update(dt):
         clear_timer += max(0, dt)
         if clear_timer >= ROUND_CLEAR_DELAY:
             transition_requested = True
-            state = {'hp': player.hp, 'doodle_count': player.doodle_count,
-                     'eraser_count': player.eraser_count}
+            state = player.export_state()
             game_framework.change_mode(round2_scroll_mode, player_state=state)
 
 
@@ -138,6 +136,7 @@ def draw():
                         WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2)
     game_world.draw()
     health_bar.draw(player.hp)
+    draw_inventory(player, font)
     font.draw(250, WINDOW_HEIGHT - 30,
               f'[S] 낙서: {player.doodle_count}   [D] 지우개: {player.eraser_count}',
               (30, 30, 30))

@@ -4,7 +4,8 @@ TERRAIN = 0
 ACTORS = 1
 PROJECTILES = 2
 EFFECTS = 3
-_layers = [[], [], [], []]
+PICKUPS = 4
+_layers = [[], [], [], [], []]
 camera_x = 0.0
 camera_y = 0.0
 

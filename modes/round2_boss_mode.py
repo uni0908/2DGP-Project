@@ -10,6 +10,7 @@ from actors.boss2 import Boss2
 from actors import player_actions
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
+from items.powerups import draw_inventory
 
 
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
@@ -27,9 +28,7 @@ def enter(player_state=None):
     game_world.clear()
     player = Player(120, GROUND_Y, WORLD_WIDTH, world_height=WORLD_HEIGHT)
     if player_state is not None:
-        player.hp = player_state['hp']
-        player.doodle_count = player_state['doodle_count']
-        player.eraser_count = player_state['eraser_count']
+        player.restore_state(player_state)
     camera = VerticalCamera(WINDOW_HEIGHT, WORLD_HEIGHT)
     game_world.add_object(player, game_world.ACTORS)
     enemy = Boss2(player, WORLD_WIDTH, WORLD_HEIGHT)
@@ -111,6 +110,7 @@ def draw():
     background.draw(rows=2)
     game_world.draw()
     health_bar.draw(player.hp)
+    draw_inventory(player, font)
     font.draw(260, 510, '2라운드 보스전 · 자유 세로 전장', (40, 50, 65))
     font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 50, 65))
     font.draw(20, 45, 'Space 점프 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 50, 65))
