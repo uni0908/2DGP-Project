@@ -40,7 +40,6 @@ class Boss2Sprite:
             angle = turn
         elif state == 'settle' and state_time < DATA['animations']['brake']['duration_seconds']:
             animation, elapsed = DATA['animations']['brake'], state_time
-            angle = turn * (1 - max(0, elapsed / animation['duration_seconds']))
         elif state == 'death':
             animation, elapsed = DATA['animations']['death'], state_time
         index = int(max(0, elapsed) * animation['fps'])

@@ -94,3 +94,13 @@ class Boss2SpriteTests(unittest.TestCase):
         self.assertIn(effect, game_world.objects(game_world.EFFECTS))
         effect.update(.4)
         self.assertNotIn(effect, game_world.objects(game_world.EFFECTS))
+
+    def test_return_brake_never_adds_rotation_from_entry_or_previous_dash(self):
+        sprite = Boss2Sprite()
+        sprite.image = Mock()
+        for direction in ((1, 0), (-1, 0), (-1, -1), (1, -1)):
+            for time in (0, .2, .49, .5):
+                sprite.image.reset_mock()
+                sprite.draw(700, 970, 1, state='settle', state_time=time, direction=direction)
+                sprite.image.clip_composite_draw.assert_not_called()
+                sprite.image.clip_draw.assert_called_once()

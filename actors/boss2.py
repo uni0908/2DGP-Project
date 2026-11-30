@@ -236,5 +236,4 @@ class Boss2:
         self.sprite.draw(self.x, self.y, self.elapsed, radial_elapsed=radial_elapsed,
                          homing_elapsed=homing_elapsed, state=self.state,
                          state_time=self.state_time,
-                         direction=((self.entry_target[0] - self.entry_start[0], 0)
-                                    if self.state == 'settle' else self.rush_direction))
+                         direction=self.rush_direction)
