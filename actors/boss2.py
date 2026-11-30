@@ -1,5 +1,7 @@
 """세로 전장의 보스2. 현재 모습은 동작 확인용 도형이다."""
 
+import math
+
 import pico2d
 from core import game_world
 from projectiles.boss2_patterns import radial_burst, ArenaHomingMissile
@@ -15,6 +17,11 @@ class Boss2:
     SHOTS_PER_PATTERN = 2
     PATTERN_RECOVERY = 1.0
     MAX_HOMING = 4
+    MIN_VISIBLE_TIME = 2.0
+    CHARGE_TIME = .75
+    RUSH_SPEED = 900.0
+    VANISH_TIME = .65
+    HIGH_THRESHOLD, LOW_THRESHOLD = 680, 440
     team = 'enemy'
 
     def __init__(self, player, world_width=960, world_height=1080):
@@ -29,10 +36,17 @@ class Boss2:
         self.fire_timer = self.FIRST_SHOT_DELAY
         self.shots = 0
         self.wave_index = 0
+        self.visible_time = 0.0
+        self.zone = self.next_zone = 'upper'
+        self.rush_count = 0
+        self.rush_start = self.rush_end = (self.x, self.y)
+        self.rush_direction = (0.0, -1.0)
+        self.rush_distance = 0.0
 
     @property
     def attack_name(self):
-        return {'radial': '방사형 탄막', 'homing': '유도탄'}.get(self.state, '이동')
+        return {'radial': '방사형 탄막', 'homing': '유도탄', 'charge': '대각선 돌진 예고',
+                'rush': '대각선 돌진', 'vanish': '재등장 준비'}.get(self.state, '이동')
 
     @property
     def shot_warning(self):
@@ -73,7 +87,23 @@ class Boss2:
             step = min(remaining, 1 / 120)
             self.elapsed += step
             self.state_time += step
-            self.update_attack(step)
+            self.visible_time = self.visible_time + step if self.is_visible else 0.0
+            if self.state == 'charge':
+                if self.state_time >= self.CHARGE_TIME:
+                    self.state, self.state_time = 'rush', 0.0
+                    self.x, self.y = self.rush_start
+            elif self.state == 'rush':
+                distance = min(self.rush_distance, self.RUSH_SPEED * self.state_time)
+                self.x = self.rush_start[0] + self.rush_direction[0] * distance
+                self.y = self.rush_start[1] + self.rush_direction[1] * distance
+                if distance >= self.rush_distance - 1e-7:
+                    self.state, self.state_time = 'vanish', 0.0
+                    self.rush_count += 1
+            elif self.state == 'vanish':
+                if self.state_time >= self.VANISH_TIME:
+                    self.reappear()
+            else:
+                self.update_attack(step)
             remaining -= step
 
     def begin_attack(self, name):
@@ -101,7 +131,10 @@ class Boss2:
         if self.fire_timer > 1e-9:
             return
         if self.shots >= self.SHOTS_PER_PATTERN:
-            self.begin_attack('homing' if self.state == 'radial' else 'radial')
+            if self.state == 'radial':
+                self.begin_attack('homing')
+            elif not self.start_charge():
+                self.begin_attack('radial')
             return
         if self.state == 'radial':
             self.fire_radial()
@@ -112,11 +145,59 @@ class Boss2:
         self.shots += 1
         self.fire_timer = interval if self.shots < self.SHOTS_PER_PATTERN else self.PATTERN_RECOVERY
 
+    def preferred_zone(self):
+        if self.player.y >= self.HIGH_THRESHOLD:
+            return 'lower'
+        if self.player.y <= self.LOW_THRESHOLD:
+            return 'upper'
+        return self.zone
+
+    def start_charge(self):
+        if not self.enabled or not self.is_visible or self.visible_time < self.MIN_VISIBLE_TIME:
+            return False
+        self.next_zone = self.preferred_zone()
+        dx = (-1 if self.player.x < self.world_width / 2 else 1) / math.sqrt(2)
+        dy = (-1 if self.next_zone == 'lower' else 1) / math.sqrt(2)
+        self.rush_direction = dx, dy
+        near, far = -float('inf'), float('inf')
+        for point, direction, low, high in (
+                (self.player.x, dx, -self.WIDTH, self.world_width + self.WIDTH),
+                (self.player.y, dy, game_world.camera_y - self.HEIGHT,
+                 game_world.camera_y + 540 + self.HEIGHT)):
+            first, last = sorted(((low - point) / direction, (high - point) / direction))
+            near, far = max(near, first), min(far, last)
+        self.rush_start = self.player.x + dx * near, self.player.y + dy * near
+        self.rush_end = self.player.x + dx * far, self.player.y + dy * far
+        self.rush_distance = far - near
+        self.state, self.state_time = 'charge', 0.0
+        return True
+
+    def reappear(self):
+        self.zone = self.next_zone
+        if self.rush_count % 2 == 0:
+            self.x = 700 if self.player.x < self.world_width / 2 else 260
+            self.y = self.world_height - 110 if self.zone == 'upper' else self.player.ground_y + 110
+        else:
+            self.x = 760 if self.player.x < self.world_width / 2 else 200
+            self.y = max(self.player.ground_y + 80,
+                         min(self.world_height - 80, game_world.camera_y + 340))
+        self.visible_time = 0.0
+        self.begin_attack('radial')
+
     def draw(self):
+        if self.state == 'charge':
+            dx, dy = self.rush_direction
+            half_width = (self.WIDTH * abs(dy) + self.HEIGHT * abs(dx)) / 2
+            for offset in (-half_width, 0, half_width):
+                x1, y1 = self.rush_start[0] - dy * offset, self.rush_start[1] + dx * offset
+                x2, y2 = self.rush_end[0] - dy * offset, self.rush_end[1] + dx * offset
+                pico2d.draw_line(game_world.screen_x(x1), game_world.screen_y(y1),
+                                 game_world.screen_x(x2), game_world.screen_y(y2), 220, 125, 40)
         if not self.is_visible:
             return
         left, bottom, right, top = game_world.screen_bb(self.get_bb())
-        pico2d.draw_rectangle(left, bottom, right, top, 110, 85, 155, filled=True)
+        color = (180, 105, 65) if self.state == 'charge' else (110, 85, 155)
+        pico2d.draw_rectangle(left, bottom, right, top, *color, filled=True)
         pico2d.draw_rectangle(left, bottom, right, top, 55, 40, 90)
         for eye in (left + 24, right - 36):
             pico2d.draw_rectangle(eye, top - 38, eye + 12, top - 22, 230, 225, 180, filled=True)

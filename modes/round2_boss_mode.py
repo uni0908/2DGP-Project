@@ -1,4 +1,4 @@
-"""보스·패턴 제작 전 세로 카메라와 발판을 확인하는 2라운드 전장."""
+"""보스2의 자유 세로 전장·등장 카메라·전투 진행."""
 
 from pathlib import Path
 
@@ -84,8 +84,12 @@ def update(dt):
             return
         player.clear_input()
         enemy.enabled = True
-    if game_over or enemy.hp <= 0:
+    if game_over:
         player.update(max(0, dt))
+        return
+    if enemy.hp <= 0:
+        player.clear_input()
+        player.sprite.update(player, max(0, dt))
         return
     remaining = max(0, dt)
     while remaining > 0:
@@ -120,7 +124,7 @@ def draw():
     if enemy.is_visible:
         pico2d.draw_rectangle(680, 505, 680 + 240 * enemy.hp / enemy.MAX_HP, 515,
                               160, 65, 95, filled=True)
-    elif enemy.hp > 0 and reveal.finished:
+    elif enemy.hp > 0 and reveal.finished and enemy.state not in ('charge', 'rush', 'vanish'):
         direction = '위' if enemy.y > game_world.camera_y + WINDOW_HEIGHT else '아래'
         color = (205, 105, 35) if enemy.shot_warning else (115, 55, 100)
         font.draw(730, 510, f'보스: {direction}쪽', color)
@@ -130,7 +134,7 @@ def draw():
         pico2d.draw_line(marker_x + 9, edge_y - 9 * sign, marker_x, edge_y, *color)
     if reveal.finished and enemy.hp > 0:
         suffix = ' 예고' if enemy.shot_warning else ''
-        font.draw(670, 482, enemy.attack_name + suffix, (115, 55, 100))
+        font.draw(260, 454, enemy.attack_name + suffix, (115, 55, 100))
     if game_over:
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
     elif enemy.hp <= 0:

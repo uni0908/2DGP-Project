@@ -139,3 +139,128 @@ class Boss2Tests(unittest.TestCase):
         missile.update(1)
         self.assertFalse(missile.active)
         self.assertEqual(doodle.hp, 19)
+
+    def prepare_charge(self):
+        self.boss.enabled = True
+        self.player.x, self.player.y = 120, 800
+        game_world.camera_y = 540
+        self.boss.visible_time = self.boss.MIN_VISIBLE_TIME
+        self.assertTrue(self.boss.start_charge())
+
+    def finish_rush(self):
+        self.boss.update(self.boss.CHARGE_TIME + .01)
+        self.assertEqual(self.boss.state, 'rush')
+        self.boss.update(self.boss.rush_distance / self.boss.RUSH_SPEED + .02)
+        self.assertEqual(self.boss.state, 'vanish')
+        self.boss.update(self.boss.VANISH_TIME + .01)
+
+    def test_charge_requires_visible_counterattack_window(self):
+        self.boss.enabled = True
+        self.boss.visible_time = 10
+        self.assertFalse(self.boss.start_charge())
+        game_world.camera_y = 540
+        self.boss.visible_time = 1.9
+        self.assertFalse(self.boss.start_charge())
+        self.boss.visible_time = 2
+        self.assertTrue(self.boss.start_charge())
+
+    def test_rush_path_is_locked_diagonal_and_straight(self):
+        self.prepare_charge()
+        start, end = self.boss.rush_start, self.boss.rush_end
+        self.assertEqual(self.boss.next_zone, 'lower')
+        self.player.x, self.player.y = 900, 950
+        self.boss.update(self.boss.CHARGE_TIME + .01)
+        self.boss.update(.2)
+        self.assertEqual((self.boss.rush_start, self.boss.rush_end), (start, end))
+        dx, dy = self.boss.x - start[0], self.boss.y - start[1]
+        self.assertAlmostEqual(abs(dx), abs(dy))
+        self.assertAlmostEqual(dx * (end[1] - start[1]) - dy * (end[0] - start[0]), 0, delta=.0001)
+
+    def test_alternate_rush_returns_onscreen_then_parks_below(self):
+        self.prepare_charge()
+        self.finish_rush()
+        self.assertEqual(self.boss.rush_count, 1)
+        self.assertTrue(self.boss.is_visible)
+        self.boss.visible_time = 2
+        self.assertTrue(self.boss.start_charge())
+        self.finish_rush()
+        self.assertEqual(self.boss.rush_count, 2)
+        self.assertFalse(self.boss.is_visible)
+        self.assertEqual(self.boss.y, 254)
+        self.assertEqual(self.boss.state, 'radial')
+        self.boss.update(.81)
+        self.assertEqual(len(game_world.objects(game_world.PROJECTILES)), 8)
+
+    def test_height_zones_have_gap_and_lower_player_selects_upper_exit(self):
+        self.boss.zone = 'lower'
+        self.player.y = 550
+        self.assertEqual(self.boss.preferred_zone(), 'lower')
+        self.player.y = 300
+        self.assertEqual(self.boss.preferred_zone(), 'upper')
+        self.player.y = 800
+        self.assertEqual(self.boss.preferred_zone(), 'lower')
+        self.boss.y, self.boss.enabled, self.boss.visible_time = 254, True, 2
+        self.player.y, game_world.camera_y = 300, 84
+        self.assertTrue(self.boss.start_charge())
+        self.assertEqual(self.boss.next_zone, 'upper')
+        self.assertGreater(self.boss.rush_direction[1], 0)
+
+    def test_vanish_has_no_contact_or_bullet_damage(self):
+        self.boss.enabled, self.boss.state = True, 'vanish'
+        self.player.x, self.player.y = self.boss.x, self.boss.y
+        game_world.camera_y = 540
+        self.assertFalse(self.boss.bullet_vulnerable)
+        self.boss.take_damage(1)
+        game_world.update(.01)
+        self.assertEqual((self.boss.hp, self.player.hp), (100, 5))
+
+    def test_offscreen_pattern_sequence_never_starts_rush(self):
+        self.boss.enabled = True
+        self.boss.begin_attack('homing')
+        self.boss.shots, self.boss.fire_timer, self.boss.visible_time = 2, 0, 10
+        self.boss.update(.01)
+        self.assertEqual(self.boss.state, 'radial')
+
+    def test_visible_pattern_sequence_naturally_reaches_charge(self):
+        self.boss.enabled = True
+        game_world.camera_y = 540
+        self.player.y = 800
+        self.boss.update(6.5)
+        self.assertEqual(self.boss.state, 'charge')
+
+    def test_boss_death_stops_all_new_attacks_and_contact(self):
+        self.prepare_charge()
+        self.boss.take_damage(100)
+        self.boss.update(20)
+        self.assertNotIn(self.boss, game_world.objects(game_world.ACTORS))
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        self.assertFalse(self.boss.contact_damage_enabled)
+
+    def test_lower_player_can_leave_boss_parked_above(self):
+        self.player.y, game_world.camera_y = 300, 84
+        self.boss.enabled, self.boss.rush_count, self.boss.next_zone = True, 2, 'upper'
+        self.boss.reappear()
+        self.assertEqual(self.boss.y, 970)
+        self.assertFalse(self.boss.is_visible)
+        self.boss.update(.81)
+        self.assertEqual(self.boss.state, 'radial')
+
+    def test_actual_rush_body_hits_player_on_locked_path(self):
+        from items.platform import Platform
+        self.prepare_charge()
+        game_world.add_object(Platform(self.player.x, self.player.get_bb()[1]), game_world.TERRAIN)
+        for _ in range(240):
+            game_world.update(1 / 120)
+        self.assertEqual(self.player.hp, 4)
+
+    def test_victory_stops_player_physics_and_held_fire(self):
+        mode.enter()
+        mode.update(mode.reveal.DURATION)
+        mode.player.x, mode.player.y = 320, 800
+        mode.update(0)
+        mode.player.pressed_keys.update((pico2d.SDLK_RIGHT, pico2d.SDLK_a))
+        mode.enemy.take_damage(mode.enemy.hp)
+        mode.update(1)
+        self.assertEqual((mode.player.x, mode.player.y), (320, 800))
+        self.assertFalse(mode.player.pressed_keys)
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
