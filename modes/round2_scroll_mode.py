@@ -6,6 +6,7 @@ import pico2d
 from core import game_framework, game_world
 from core.camera import Camera
 from actors.player import Player
+from actors.parry_flyer import ParryFlyerSpawner
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
 from modes import round2_boss_mode
@@ -17,11 +18,12 @@ GROUND_Y = 144
 background = FlatArenaBackground()
 health_bar = PlayerHealthBar()
 player = camera = font = None
+parry_spawner = None
 game_over = transition_requested = False
 
 
 def enter(player_state=None):
-    global player, camera, game_over, transition_requested
+    global player, camera, game_over, transition_requested, parry_spawner
     game_world.clear()
     player = Player(120, GROUND_Y, WORLD_WIDTH)
     if player_state is not None:
@@ -30,13 +32,15 @@ def enter(player_state=None):
         player.eraser_count = player_state['eraser_count']
     camera = Camera(WINDOW_WIDTH, WORLD_WIDTH)
     game_world.add_object(player, game_world.ACTORS)
+    parry_spawner = ParryFlyerSpawner(player, camera, GROUND_Y)
     game_over = transition_requested = False
 
 
 def exit():
-    global player, camera, font
+    global player, camera, font, parry_spawner
     game_world.clear()
     player = camera = font = None
+    parry_spawner = None
     background.clear()
     health_bar.image = None
 
@@ -70,6 +74,9 @@ def update(dt):
     while remaining > 0:
         step = min(remaining, 1 / 120)
         game_world.update(step)
+        camera.follow(player.x)
+        game_world.camera_x = camera.x
+        parry_spawner.update(step)
         remaining -= step
         if player.hp <= 0:
             game_over = True
@@ -94,6 +101,7 @@ def draw():
     font.draw(260, 510, '2라운드 횡스크롤 · 1920px', (40, 50, 65))
     font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count} · 보스전에서 사용', (40, 50, 65))
     font.draw(20, 45, '방향키 이동 / Space 점프 / Shift 대시 / A 사격', (40, 50, 65))
+    font.draw(20, 72, '공중 Space 재입력: 분홍탄은 낙서 / 하늘탄은 지우개 획득', (70, 60, 100))
     font.draw(20, 20, '오른쪽 끝: 2라운드 보스전 / R 재시작 / Esc 종료', (40, 50, 65))
     if game_over:
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))

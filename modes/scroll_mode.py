@@ -13,6 +13,7 @@ from graphics.player_hud import PlayerHealthBar
 from actors.scroll_enemy import OctopusSpawner
 from actors.frog_enemy import FrogEnemy
 from actors.cat_robot import CatRobot
+from actors.parry_flyer import ParryFlyerSpawner
 
 health_bar = PlayerHealthBar()
 
@@ -31,11 +32,12 @@ camera = None
 font = None
 transition_requested = False
 spawner = None
+parry_spawner = None
 game_over = False
 
 
 def enter():
-    global player, camera, transition_requested, spawner, game_over
+    global player, camera, transition_requested, spawner, parry_spawner, game_over
     game_world.clear()
     player = Player(PLAYER_START_X, GROUND_Y, WORLD_WIDTH)
     camera = Camera(WINDOW_WIDTH, WORLD_WIDTH)
@@ -45,14 +47,16 @@ def enter():
     game_world.add_object(CatRobot(ROBOT_X, player, GROUND_Y, WINDOW_WIDTH), game_world.ACTORS)
     transition_requested = False
     spawner = OctopusSpawner(player, GROUND_Y, WINDOW_WIDTH, WINDOW_HEIGHT)
+    parry_spawner = ParryFlyerSpawner(player, camera, GROUND_Y)
     game_over = False
 
 
 def exit():
-    global player, camera, font, map_images, spawner
+    global player, camera, font, map_images, spawner, parry_spawner
     game_world.clear()
     player = camera = font = None
     spawner = None
+    parry_spawner = None
     map_images = None
     health_bar.image = None
 
@@ -93,7 +97,9 @@ def update(dt):
         step = min(remaining, 1 / 120)
         game_world.update(step)
         camera.follow(player.x)
+        game_world.camera_x = camera.x
         spawner.update(step, camera.x)
+        parry_spawner.update(step)
         remaining -= step
         if player.hp <= 0:
             game_over = True
@@ -130,6 +136,7 @@ def draw():
     font.draw(520, WINDOW_HEIGHT - 82, '낙서·지우개는 보스전에서 사용', (60, 70, 60))
     font.draw(520, WINDOW_HEIGHT - 109, f'거리 {int(player.x)} / {WORLD_WIDTH}   낙서 {player.doodle_count}   지우개 {player.eraser_count}',
               (60, 70, 60))
+    font.draw(20, 20, '공중 Space 재입력: 분홍탄은 낙서 / 하늘탄은 지우개 획득', (70, 60, 100))
     if game_over:
         font.draw(300, WINDOW_HEIGHT / 2, '게임 오버! R: 재시작 / Esc: 종료', (180, 30, 30))
     elif player.x >= WORLD_WIDTH - player.WIDTH / 2 - 0.001 and robot_is_alive():
