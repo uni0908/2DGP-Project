@@ -1,0 +1,1363 @@
+{
+  "schema_version": 1,
+  "image": "boss2_sheet.png",
+  "image_size_px": [
+    4096,
+    3584
+  ],
+  "grid": {
+    "columns": 8,
+    "rows": 7,
+    "cell_size_px": [
+      512,
+      512
+    ],
+    "row_order": "top_to_bottom",
+    "column_order": "left_to_right",
+    "padding": 0,
+    "spacing": 0
+  },
+  "pivot": {
+    "normalized": [
+      0.5,
+      0.5
+    ],
+    "pixels": [
+      256,
+      256
+    ],
+    "meaning": "fixed bell/body anchor; identical for every frame",
+    "coordinate_origin": "bottom_left",
+    "draw_center": "world boss position"
+  },
+  "rendering": {
+    "background": "transparent_rgba",
+    "alpha": "straight",
+    "recommended_filter": "linear",
+    "art": "pastel sky-blue dominant, pink accents, wax crayon, faceless jellyfish with long tentacles"
+  },
+  "collision": {
+    "size_world_px": [
+      112,
+      112
+    ],
+    "center": "world boss position",
+    "resize_from_sprite_bounds": false
+  },
+  "display": {
+    "draw_size_px": null,
+    "note": "Choose final display size in game. Cell size includes large safety margins; do not equate cell dimensions with collision size."
+  },
+  "motion": {
+    "root_motion": false,
+    "world_translation": "game_code",
+    "idle": "bell pulse and tentacle follow-through at fixed body pivot",
+    "projectiles": "game_code",
+    "telegraphs": "game_code",
+    "hit_flash": "game_code"
+  },
+  "animations": {
+    "idle": {
+      "label": "대기·부유",
+      "row": 0,
+      "frame_count": 8,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "duration_seconds": 1,
+      "loop": true,
+      "on_complete": "repeat",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "물속에서 갓이 수축·이완하고 긴 촉수가 따라 흔들립니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            125,
+            217,
+            322,
+            452
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            122,
+            220,
+            318,
+            444
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            116,
+            223,
+            315,
+            446
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            123,
+            219,
+            322,
+            446
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            121,
+            214,
+            330,
+            457
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            124,
+            209,
+            334,
+            465
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            127,
+            213,
+            331,
+            453
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            0,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            3072,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            123,
+            217,
+            325,
+            449
+          ]
+        }
+      ]
+    },
+    "radial_attack": {
+      "label": "방사형 탄막 발사",
+      "row": 1,
+      "frame_count": 8,
+      "fps": 12,
+      "frame_duration_ms": 83.33333333333333,
+      "duration_seconds": 0.6666666666666666,
+      "loop": false,
+      "on_complete": "idle",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "수축 후 갓과 촉수를 펼치고 복귀합니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            124,
+            214,
+            322,
+            444
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            131,
+            219,
+            318,
+            423
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            129,
+            219,
+            317,
+            455
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            108,
+            211,
+            324,
+            429
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            137,
+            218,
+            335,
+            409
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            132,
+            217,
+            343,
+            409
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            120,
+            213,
+            351,
+            430
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            512,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            2560,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            123,
+            214,
+            323,
+            442
+          ]
+        }
+      ],
+      "suggested_release_frame": 4
+    },
+    "homing_attack": {
+      "label": "유도탄 발사",
+      "row": 2,
+      "frame_count": 8,
+      "fps": 16,
+      "frame_duration_ms": 62.5,
+      "duration_seconds": 0.5,
+      "loop": false,
+      "on_complete": "idle",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "짧게 준비하고 반동 후 복귀합니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            123,
+            212,
+            322,
+            443
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            126,
+            212,
+            320,
+            428
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            96,
+            220,
+            311,
+            403
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            85,
+            221,
+            312,
+            401
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            80,
+            213,
+            321,
+            417
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            87,
+            211,
+            325,
+            424
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            98,
+            212,
+            324,
+            438
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            1024,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            2048,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            121,
+            212,
+            321,
+            441
+          ]
+        }
+      ],
+      "suggested_release_frame": 3
+    },
+    "dash_prepare": {
+      "label": "돌진 준비",
+      "row": 3,
+      "frame_count": 8,
+      "fps": 10.666666666666666,
+      "frame_duration_ms": 93.75,
+      "duration_seconds": 0.75,
+      "loop": false,
+      "on_complete": "diagonal_dash",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "0.75초 동안 힘을 모읍니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            123,
+            213,
+            321,
+            444
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            121,
+            215,
+            322,
+            439
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            111,
+            219,
+            321,
+            427
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            102,
+            220,
+            321,
+            416
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            96,
+            222,
+            321,
+            410
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            98,
+            223,
+            321,
+            408
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            94,
+            224,
+            314,
+            404
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            1536,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            1536,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            89,
+            222,
+            315,
+            410
+          ]
+        }
+      ]
+    },
+    "diagonal_dash": {
+      "label": "대각선 돌진",
+      "row": 4,
+      "frame_count": 8,
+      "fps": 20,
+      "frame_duration_ms": 50,
+      "duration_seconds": 0.4,
+      "loop": true,
+      "on_complete": "repeat",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "갓을 앞세우고 긴 촉수를 뒤로 뻗습니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            195,
+            212,
+            424,
+            428
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            194,
+            212,
+            427,
+            428
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            198,
+            212,
+            428,
+            428
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            198,
+            213,
+            431,
+            429
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            198,
+            213,
+            427,
+            426
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            198,
+            212,
+            428,
+            430
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            197,
+            213,
+            434,
+            430
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            2048,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            1024,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            195,
+            213,
+            433,
+            431
+          ]
+        }
+      ],
+      "base_heading_degrees": 135,
+      "heading_convention": "0=right, 90=up; positive rotation is counterclockwise",
+      "rotation_radians_formula": "(desired_heading_degrees - 135) * pi / 180"
+    },
+    "brake": {
+      "label": "이동 후 정지",
+      "row": 5,
+      "frame_count": 8,
+      "fps": 16,
+      "frame_duration_ms": 62.5,
+      "duration_seconds": 0.5,
+      "loop": false,
+      "on_complete": "idle",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "갓을 펴서 제동하고 촉수가 앞으로 쏠린 뒤 복귀합니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            197,
+            213,
+            422,
+            438
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            198,
+            214,
+            419,
+            436
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            191,
+            215,
+            387,
+            418
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            161,
+            211,
+            367,
+            433
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            111,
+            208,
+            364,
+            439
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            122,
+            212,
+            328,
+            441
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            121,
+            212,
+            325,
+            446
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            2560,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            512,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            126,
+            212,
+            325,
+            452
+          ]
+        }
+      ]
+    },
+    "death": {
+      "label": "죽기",
+      "row": 6,
+      "frame_count": 8,
+      "fps": 12,
+      "frame_duration_ms": 83.33333333333333,
+      "duration_seconds": 0.6666666666666666,
+      "loop": false,
+      "on_complete": "hold_last_frame",
+      "pivot_px": [
+        256,
+        256
+      ],
+      "description": "팽창 후 몸체가 터져 흩어지고 사라집니다.",
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            136,
+            227,
+            345,
+            460
+          ]
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            512,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            113,
+            207,
+            354,
+            466
+          ]
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            1024,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            111,
+            208,
+            347,
+            463
+          ]
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            1536,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            93,
+            213,
+            347,
+            463
+          ]
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            2048,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2048,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            95,
+            215,
+            339,
+            474
+          ]
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            2560,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            2560,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            107,
+            221,
+            325,
+            448
+          ]
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            3072,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3072,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": [
+            109,
+            251,
+            302,
+            429
+          ]
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            3584,
+            3072,
+            512,
+            512
+          ],
+          "rect_pico2d": [
+            3584,
+            0,
+            512,
+            512
+          ],
+          "visible_bounds_top_left": null
+        }
+      ],
+      "last_frame_fully_transparent": true
+    }
+  },
+  "generation": {
+    "mode": "built-in image_gen",
+    "reference": "approved boss2_preview_v2/idle_pose.png",
+    "prompt_file": "generation_prompt.txt",
+    "postprocess": "uniform cell packing, bell anchor alignment, extreme size normalization, near-zero alpha export cleanup; no game code changes"
+  }
+}

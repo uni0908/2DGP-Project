@@ -1,4 +1,4 @@
-"""세로 전장의 보스2. 현재 모습은 동작 확인용 도형이다."""
+"""세로 전장의 보스2. 해파리 대기 시트를 사용한다."""
 
 import math
 
@@ -45,6 +45,7 @@ class Boss2:
         self.rush_start = self.rush_end = (self.x, self.y)
         self.rush_direction = (0.0, -1.0)
         self.rush_distance = 0.0
+        self.sprite = None
 
     @property
     def attack_name(self):
@@ -215,9 +216,7 @@ class Boss2:
                                  game_world.screen_x(x2), game_world.screen_y(y2), 220, 125, 40)
         if not self.is_visible:
             return
-        left, bottom, right, top = game_world.screen_bb(self.get_bb())
-        color = (180, 105, 65) if self.state == 'charge' else (110, 85, 155)
-        pico2d.draw_rectangle(left, bottom, right, top, *color, filled=True)
-        pico2d.draw_rectangle(left, bottom, right, top, 55, 40, 90)
-        for eye in (left + 24, right - 36):
-            pico2d.draw_rectangle(eye, top - 38, eye + 12, top - 22, 230, 225, 180, filled=True)
+        if self.sprite is None:
+            from graphics.boss2_sprite import Boss2Sprite
+            self.sprite = Boss2Sprite()
+        self.sprite.draw(self.x, self.y, self.elapsed)
