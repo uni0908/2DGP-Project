@@ -1,0 +1,96 @@
+﻿{
+    "direction":  "right_for_directional_projectiles",
+    "image_size":  [
+                       1263,
+                       1246
+                   ],
+    "grid":  [
+                 3,
+                 3
+             ],
+    "image":  "projectiles.png",
+    "status":  "static_preview_not_applied",
+    "frames":  {
+                   "laser_normal":  {
+                                        "includes_transparent_padding":  true,
+                                        "rect_pico2d":  [
+                                                            0,
+                                                            831,
+                                                            421,
+                                                            415
+                                                        ]
+                                    },
+                   "laser_parry_doodle":  {
+                                              "includes_transparent_padding":  true,
+                                              "rect_pico2d":  [
+                                                                  421,
+                                                                  831,
+                                                                  421,
+                                                                  415
+                                                              ]
+                                          },
+                   "laser_parry_eraser":  {
+                                              "includes_transparent_padding":  true,
+                                              "rect_pico2d":  [
+                                                                  842,
+                                                                  831,
+                                                                  421,
+                                                                  415
+                                                              ]
+                                          },
+                   "wave_normal":  {
+                                       "includes_transparent_padding":  true,
+                                       "rect_pico2d":  [
+                                                           0,
+                                                           416,
+                                                           421,
+                                                           415
+                                                       ]
+                                   },
+                   "wave_parry_doodle":  {
+                                             "includes_transparent_padding":  true,
+                                             "rect_pico2d":  [
+                                                                 421,
+                                                                 416,
+                                                                 421,
+                                                                 415
+                                                             ]
+                                         },
+                   "homing_normal":  {
+                                         "includes_transparent_padding":  true,
+                                         "rect_pico2d":  [
+                                                             842,
+                                                             416,
+                                                             421,
+                                                             415
+                                                         ]
+                                     },
+                   "homing_parry_eraser":  {
+                                               "includes_transparent_padding":  true,
+                                               "rect_pico2d":  [
+                                                                   0,
+                                                                   0,
+                                                                   421,
+                                                                   416
+                                                               ]
+                                           },
+                   "laser_tile":  {
+                                      "includes_transparent_padding":  true,
+                                      "rect_pico2d":  [
+                                                          421,
+                                                          0,
+                                                          421,
+                                                          416
+                                                      ]
+                                  },
+                   "beam_origin":  {
+                                       "includes_transparent_padding":  true,
+                                       "rect_pico2d":  [
+                                                           842,
+                                                           0,
+                                                           421,
+                                                           416
+                                                       ]
+                                   }
+               }
+}
