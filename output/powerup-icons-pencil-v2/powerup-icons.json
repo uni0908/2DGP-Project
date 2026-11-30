@@ -1,0 +1,35 @@
+﻿{
+    "image_size":  [
+                       2172,
+                       724
+                   ],
+    "style":  "monochrome_graphite_circular_badges",
+    "frames":  {
+                   "bomb":  {
+                                "rect_pico2d":  [
+                                                    1448,
+                                                    0,
+                                                    724,
+                                                    724
+                                                ]
+                            },
+                   "rapid":  {
+                                 "rect_pico2d":  [
+                                                     724,
+                                                     0,
+                                                     724,
+                                                     724
+                                                 ]
+                             },
+                   "shield":  {
+                                  "rect_pico2d":  [
+                                                      0,
+                                                      0,
+                                                      724,
+                                                      724
+                                                  ]
+                              }
+               },
+    "status":  "preview_not_applied",
+    "image":  "powerup-icons.png"
+}
