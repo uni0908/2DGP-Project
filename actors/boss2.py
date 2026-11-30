@@ -2,9 +2,9 @@
 
 import math
 
-import pico2d
 from core import game_world
 from projectiles.boss2_patterns import radial_burst, ArenaHomingMissile
+from graphics.rush_warning import draw_rush_warning
 
 
 class Boss2:
@@ -219,11 +219,7 @@ class Boss2:
         if self.state == 'charge':
             dx, dy = self.rush_direction
             half_width = (self.WIDTH * abs(dy) + self.HEIGHT * abs(dx)) / 2
-            for offset in (-half_width, 0, half_width):
-                x1, y1 = self.rush_start[0] - dy * offset, self.rush_start[1] + dx * offset
-                x2, y2 = self.rush_end[0] - dy * offset, self.rush_end[1] + dx * offset
-                pico2d.draw_line(game_world.screen_x(x1), game_world.screen_y(y1),
-                                 game_world.screen_x(x2), game_world.screen_y(y2), 220, 125, 40)
+            draw_rush_warning(self.rush_start, self.rush_end, self.rush_direction, half_width)
         if not self.is_visible:
             return
         if self.sprite is None:
