@@ -5,7 +5,7 @@ import math
 from types import SimpleNamespace
 
 import pico2d
-from core import game_world
+from core import game_world, game_framework
 from actors.player import Player
 from actors.boss2 import Boss2
 from projectiles.bullet import Bullet
@@ -23,6 +23,8 @@ class Boss2Tests(unittest.TestCase):
 
     def tearDown(self):
         mode.exit()
+        game_framework.next_mode = None
+        game_framework.next_arguments = {}
 
     def shot(self):
         shot = Bullet(self.boss.x - 100, self.boss.y, 1, 'player', 960, world_height=1080)

@@ -5,7 +5,7 @@ from core import game_framework
 from modes import play_mode
 from modes import scroll_mode
 from modes import round2_scroll_mode, round2_boss_mode
-from modes import round3_boss_mode
+from modes import round3_boss_mode, round3_scroll_mode
 
 
 def main():
@@ -15,7 +15,8 @@ def main():
                                          pico2d.SDLK_F2: play_mode,
                                          pico2d.SDLK_F3: round2_scroll_mode,
                                          pico2d.SDLK_F4: round2_boss_mode,
-                                         pico2d.SDLK_F5: round3_boss_mode})
+                                         pico2d.SDLK_F5: round3_boss_mode,
+                                         pico2d.SDLK_F6: round3_scroll_mode})
     finally:
         pico2d.close_canvas()
 

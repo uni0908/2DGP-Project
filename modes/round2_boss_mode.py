@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pico2d
-from core import game_world
+from core import game_world, game_framework
 from core.camera import VerticalCamera, BossRevealCamera
 from actors.player import Player
 from actors.boss2 import Boss2
@@ -11,6 +11,7 @@ from actors import player_actions
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
 from items.powerups import draw_inventory
+from modes import round3_scroll_mode
 
 
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
@@ -21,10 +22,13 @@ health_bar = PlayerHealthBar()
 player = camera = font = None
 enemy = reveal = None
 game_over = False
+ROUND_CLEAR_DELAY = .8
+clear_timer = 0.0
+transition_requested = False
 
 
 def enter(player_state=None):
-    global player, camera, enemy, reveal, game_over
+    global player, camera, enemy, reveal, game_over, clear_timer, transition_requested
     game_world.clear()
     player = Player(120, GROUND_Y, WORLD_WIDTH, world_height=WORLD_HEIGHT)
     if player_state is not None:
@@ -35,15 +39,19 @@ def enter(player_state=None):
     game_world.add_object(enemy, game_world.ACTORS)
     reveal = BossRevealCamera(0, WORLD_HEIGHT - WINDOW_HEIGHT)
     game_over = False
+    clear_timer = 0.0
+    transition_requested = False
 
 
 def exit():
-    global player, camera, font, enemy, reveal
+    global player, camera, font, enemy, reveal, clear_timer, transition_requested
     game_world.clear()
     player = camera = font = None
     enemy = reveal = None
     background.clear()
     health_bar.image = None
+    clear_timer = 0.0
+    transition_requested = False
 
 
 def handle_events(events=None):
@@ -71,7 +79,9 @@ def handle_events(events=None):
 
 
 def update(dt):
-    global game_over
+    global game_over, clear_timer, transition_requested
+    if transition_requested:
+        return
     if not reveal.finished:
         dt = reveal.update(dt)
         camera.y = game_world.camera_y = reveal.y
@@ -79,12 +89,18 @@ def update(dt):
             return
         player.clear_input()
         enemy.enabled = True
+    if player.hp <= 0:
+        game_over = True
     if game_over:
         player.update(max(0, dt))
         return
     if enemy.hp <= 0:
         player.clear_input()
         player.sprite.update(player, max(0, dt))
+        clear_timer += max(0, dt)
+        if clear_timer >= ROUND_CLEAR_DELAY:
+            transition_requested = True
+            game_framework.change_mode(round3_scroll_mode, player_state=player.export_state())
         return
     remaining = max(0, dt)
     while remaining > 0:
@@ -134,5 +150,5 @@ def draw():
     if game_over:
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
     elif enemy.hp <= 0:
-        font.draw(300, 270, '보스2 처치! R 다시 도전', (40, 100, 60))
+        font.draw(260, 270, '보스2 처치! 3라운드로 이동합니다', (40, 100, 60))
     pico2d.update_canvas()
