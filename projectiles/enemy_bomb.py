@@ -3,6 +3,7 @@
 import pico2d
 from core import game_world
 from items.doodle import overlaps
+from graphics.cat_bomb_sprite import SPRITES
 
 
 class BombExplosion:
@@ -85,14 +86,4 @@ class ArcBomb:
 
     def draw(self):
         # 착탄 범위를 바닥에 미리 표시하고 발사 이후에는 위치를 바꾸지 않는다.
-        target = game_world.screen_x(self.target_x)
-        ground = game_world.screen_y(self.ground_y)
-        pico2d.draw_rectangle(target - BombExplosion.RADIUS, ground + 1,
-                              target + BombExplosion.RADIUS, ground + 4,
-                              200, 85, 45, filled=True)
-        pico2d.draw_rectangle(target - 3, ground + 1, target + 3,
-                              ground + 12, 200, 85, 45, filled=True)
-        left, bottom, right, top = game_world.screen_bb(self.get_bb())
-        pico2d.draw_rectangle(left, bottom, right, top, 65, 60, 80, filled=True)
-        pico2d.draw_rectangle(left + 8, top, left + 12, top + 6,
-                              240, 145, 45, filled=True)
+        SPRITES.draw(self, BombExplosion.RADIUS)

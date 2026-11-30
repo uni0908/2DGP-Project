@@ -215,6 +215,7 @@ class BombTests(unittest.TestCase):
     def test_target_marker_tracks_camera_but_not_player(self):
         bomb = ArcBomb(3358, 224, 3000, self.player, 144)
         game_world.camera_x = 2640
-        with patch('pico2d.draw_rectangle') as draw:
+        with patch('graphics.cat_bomb_sprite.SPRITES.draw_image') as draw:
             bomb.draw()
-        self.assertEqual(draw.call_args_list[0].args[:4], (304, 145, 416, 148))
+        self.assertEqual(draw.call_args_list[0].args, ('marker', 3000, 149, 112, 28))
+        self.assertEqual(game_world.screen_x(bomb.target_x), 360)
