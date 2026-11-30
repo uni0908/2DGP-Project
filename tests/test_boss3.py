@@ -121,7 +121,7 @@ class Boss3Tests(unittest.TestCase):
         self.assertEqual(mode.player.hp, 5)
         self.assertEqual(doodle.hp, 20)
 
-    def test_fixed_route_stays_visible_and_finishes_with_fan(self):
+    def test_fixed_world_route_exits_screen_and_finishes_with_fan(self):
         self.phase2()
         engine = mode.enemy.engine
         mode.player.y = 800
@@ -131,10 +131,11 @@ class Boss3Tests(unittest.TestCase):
         route = engine.route
         mode.player.x = 900
         engine.update(engine.ROUTE_READY + .01)
-        for point in route[1:]:
-            engine.update(engine.ROUTE_LEG + engine.ROUTE_PAUSE + .01)
-            self.assertAlmostEqual(engine.x, point[0], delta=1)
-            self.assertAlmostEqual(engine.y, point[1], delta=1)
+        for index, point in enumerate(route[1:]):
+            engine.update(engine.route_leg_duration(index) - engine.state_time + .01)
+            self.assertAlmostEqual(engine.x, point[0], delta=.001)
+            self.assertAlmostEqual(engine.y, point[1], delta=.001)
+            engine.update(engine.ROUTE_PAUSE)
         self.assertEqual(engine.route, route)
         self.assertEqual(engine.state, 'fan')
         self.assertIsInstance(engine.beam, FanBeam)
@@ -142,6 +143,30 @@ class Boss3Tests(unittest.TestCase):
         engine.beam.update(4)
         engine.update(.01)
         self.assertEqual(engine.state, 'radial')
+
+    def test_world_route_is_camera_independent_and_low_sweep_hits_floor_player(self):
+        self.phase2()
+        engine = mode.enemy.engine
+        mode.player.y = 800
+        mode.update(0)
+        engine.visible_time = 2
+        self.assertTrue(engine.start_charge())
+        upper_route = engine.route
+        game_world.camera_y = 0
+        engine.y = 350
+        engine.visible_time = 2
+        self.assertTrue(engine.start_charge())
+        self.assertEqual(engine.route, upper_route)
+        engine.update(engine.ROUTE_READY + .001)
+        self.assertFalse(mode.enemy.is_visible)
+        engine.update(engine.route_leg_duration(0) + engine.ROUTE_PAUSE + .01)
+        self.assertEqual(engine.route_index, 1)
+        mode.player.x = 480
+        mode.player.y = mode.player.ground_y + mode.player.HEIGHT / 2
+        mode.player.grounded = True
+        for _ in range(240):
+            game_world.update(1 / 120)
+        self.assertLess(mode.player.hp, 5)
 
     def test_route_requires_boss_on_screen(self):
         self.phase2()

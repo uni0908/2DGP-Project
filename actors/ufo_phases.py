@@ -1,5 +1,6 @@
 """기존 보스 패턴에 UFO 고유 공격을 더하는 페이즈 행동."""
 
+import math
 import pico2d
 from core import game_world
 from actors.boss1 import Boss1
@@ -54,16 +55,18 @@ class UFOPhase1(Boss1):
 class UFOPhase2(Boss2):
     WIDTH, HEIGHT = 216, 168
     ROUTE_READY = 2.0
-    ROUTE_LEG = .85
+    ROUTE_SPEED = 900.0
     ROUTE_PAUSE = .2
 
     def start_charge(self):
         if not self.enabled or not self.is_visible or self.visible_time < self.MIN_VISIBLE_TIME:
             return False
-        cy = game_world.camera_y
-        # 플레이어 추적 없이 경로 예고 순간의 화면 안 마름모를 한 바퀴 돈다.
-        self.route = ((480, cy + 410), (780, cy + 260), (480, cy + 110),
-                      (180, cy + 260), (480, cy + 410))
+        # 카메라와 무관한 월드 전체 경로. 하단 횡단으로 바닥 대기를 견제한다.
+        left, right = -self.WIDTH, self.world_width + self.WIDTH
+        low = self.player.ground_y + self.HEIGHT / 2
+        high = self.world_height - 110
+        self.route = ((left, high), (right, low), (left, low),
+                      (right, high), (left, high), (480, high - 120))
         self.route_start = self.x, self.y
         self.route_index = 0
         self.state, self.state_time = 'route_ready', 0.0
@@ -94,10 +97,10 @@ class UFOPhase2(Boss2):
                         self.state, self.state_time = 'route_move', 0.0
                 elif self.state == 'route_move':
                     a, b = self.route[self.route_index:self.route_index + 2]
-                    t = min(1, self.state_time / self.ROUTE_LEG)
-                    t = t * t * (3 - 2 * t)
+                    duration = self.route_leg_duration(self.route_index)
+                    t = min(1, self.state_time / duration)
                     self.x, self.y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-                    if self.state_time >= self.ROUTE_LEG + self.ROUTE_PAUSE:
+                    if self.state_time >= duration + self.ROUTE_PAUSE:
                         self.route_index += 1
                         self.state_time = 0.0
                         if self.route_index == len(self.route) - 1:
@@ -107,6 +110,10 @@ class UFOPhase2(Boss2):
                 elif not self.beam.active:
                     self.begin_attack('radial')
             remaining -= step
+
+    def route_leg_duration(self, index):
+        a, b = self.route[index:index + 2]
+        return math.hypot(b[0] - a[0], b[1] - a[1]) / self.ROUTE_SPEED
 
     def draw_telegraph(self):
         if self.state != 'route_ready':
