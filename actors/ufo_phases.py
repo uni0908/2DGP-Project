@@ -53,6 +53,7 @@ class UFOPhase1(Boss1):
 
 
 class UFOPhase2(Boss2):
+    projectile_art = None
     WIDTH, HEIGHT = 216, 168
     ROUTE_READY = 2.0
     ROUTE_SPEED = 900.0

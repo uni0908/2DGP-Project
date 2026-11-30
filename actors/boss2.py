@@ -8,6 +8,7 @@ from projectiles.boss2_patterns import radial_burst, ArenaHomingMissile
 
 
 class Boss2:
+    projectile_art = 'boss2'
     WIDTH, HEIGHT = 112, 112
     MAX_HP = 100
     FIRST_SHOT_DELAY = 2.0
@@ -135,7 +136,7 @@ class Boss2:
     def fire_radial(self):
         self.last_radial_shot_time = self.elapsed
         bullets = radial_burst(self.x, self.y, self.player, self.world_width, self.world_height,
-                               self.wave_index)
+                               self.wave_index, art=self.projectile_art)
         self.wave_index += 1
         return bullets
 
@@ -146,7 +147,8 @@ class Boss2:
             return None
         self.last_homing_shot_time = self.elapsed
         missile = ArenaHomingMissile(self.x, self.y, self.player, self.world_width, self.world_height,
-                                     reward='eraser' if self.shots % 2 else None)
+                                     reward='eraser' if self.shots % 2 else None,
+                                     art=self.projectile_art)
         game_world.add_object(missile, game_world.PROJECTILES)
         return missile
 

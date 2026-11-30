@@ -9,7 +9,7 @@
                  2
              ],
     "image":  "projectiles.png",
-    "status":  "static_preview_not_applied",
+    "status":  "applied_boss2_only",
     "frames":  {
                    "radial_normal":  {
                                          "includes_transparent_padding":  true,
@@ -18,7 +18,13 @@
                                                              627,
                                                              627,
                                                              627
-                                                         ]
+                                                         ],
+                                         "render_rect_pico2d":  [
+                                                                    205,
+                                                                    825,
+                                                                    241,
+                                                                    224
+                                                                ]
                                      },
                    "radial_parry_doodle":  {
                                                "includes_transparent_padding":  true,
@@ -27,7 +33,13 @@
                                                                    627,
                                                                    627,
                                                                    627
-                                                               ]
+                                                               ],
+                                               "render_rect_pico2d":  [
+                                                                          808,
+                                                                          825,
+                                                                          239,
+                                                                          224
+                                                                      ]
                                            },
                    "homing_normal":  {
                                          "includes_transparent_padding":  true,
@@ -36,7 +48,13 @@
                                                              0,
                                                              627,
                                                              627
-                                                         ]
+                                                         ],
+                                         "render_rect_pico2d":  [
+                                                                    143,
+                                                                    243,
+                                                                    372,
+                                                                    159
+                                                                ]
                                      },
                    "homing_parry_eraser":  {
                                                "includes_transparent_padding":  true,
@@ -45,7 +63,13 @@
                                                                    0,
                                                                    627,
                                                                    627
-                                                               ]
+                                                               ],
+                                               "render_rect_pico2d":  [
+                                                                          737,
+                                                                          243,
+                                                                          375,
+                                                                          159
+                                                                      ]
                                            }
                }
 }
