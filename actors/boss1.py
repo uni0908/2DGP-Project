@@ -36,6 +36,8 @@ class Boss1(TestEnemy):
     NORMAL_BURST_SHOTS = 3
     NORMAL_CYCLES = 2
     NORMAL_MOVE_SPEED = 70.0
+    TRANSITION_MOVE_TIME = .8
+    TRANSITION_HOLD_TIME = .4
     HOMING_PHASE_DURATIONS = {'homing_launch': 1.4, 'homing_recover': 1.0}
     HOMING_FIRE_INTERVAL = 0.7
     HOMING_SHOTS = 2
@@ -68,6 +70,9 @@ class Boss1(TestEnemy):
         self.laser_only = laser_only
         self.shuffle_patterns = shuffle_patterns
         self.pattern_queue = []
+        self.transition_time = None
+        self.transition_start_y = self.y
+        self.visual_time = 0.0
         if self.laser_only:
             self.start_pattern('laser')
         elif self.shuffle_patterns:
@@ -80,10 +85,9 @@ class Boss1(TestEnemy):
         self.state = {'barrage': 'attack', 'normal': 'normal_burst',
                       'homing': 'homing_launch', 'laser': 'laser_charge'}[pattern]
         self.state_time = self.fire_timer = 0.0
-        self.y = self.min_y
         self.burst_shots = self.rest_shots = 0
         self.normal_cycles = self.normal_shots = 0
-        self.normal_motion_time = 0.0
+        self.normal_motion_time = max(0, self.y - self.min_y) / self.NORMAL_MOVE_SPEED
         self.normal_parry_fired = False
         self.homing_shots = 0
         self.homing_parry_fired = False
@@ -100,6 +104,8 @@ class Boss1(TestEnemy):
             game_world.add_object(BossDeath(self.sprite, bounds), game_world.EFFECTS)
 
     def choose_next_pattern(self):
+        self.transition_start_y = self.y
+        self.transition_time = 0.0
         if self.laser_only:
             self.start_pattern('laser')
             return
@@ -124,7 +130,7 @@ class Boss1(TestEnemy):
         return self.REST_HEIGHT if self.state == 'rest' else self.HEIGHT
 
     def get_bb(self):
-        bottom = self.y - self.HEIGHT / 2 if self.pattern == 'normal' else self.ground_y
+        bottom = self.y - self.HEIGHT / 2
         return (self.x - self.WIDTH / 2, bottom,
                 self.x + self.WIDTH / 2, bottom + self.body_height)
 
@@ -166,8 +172,6 @@ class Boss1(TestEnemy):
             self.state = 'rest'
         else:
             self.choose_next_pattern()
-        if self.pattern != 'normal':
-            self.y = self.ground_y + self.body_height / 2
         self.state_time = 0.0
         self.fire_timer = 0.0
         if self.state == 'attack':
@@ -245,8 +249,22 @@ class Boss1(TestEnemy):
         if self.hp <= 0:
             return
         self.hit_elapsed += max(0, dt)
+        self.visual_time += max(0, dt)
         remaining = max(0, dt)
         while remaining > 0:
+            if self.transition_time is not None:
+                duration = self.TRANSITION_MOVE_TIME + self.TRANSITION_HOLD_TIME
+                step = min(remaining, duration - self.transition_time)
+                self.transition_time += step
+                t = min(1.0, self.transition_time / self.TRANSITION_MOVE_TIME)
+                t = t * t * (3 - 2 * t)
+                self.y = self.transition_start_y + (self.min_y - self.transition_start_y) * t
+                remaining -= step
+                if self.transition_time >= duration - 1e-9:
+                    self.transition_time = None
+                    self.y = self.min_y
+                    self.normal_motion_time = 0.0
+                continue
             if self.pattern == 'laser' and self.state == 'laser_sweep':
                 if self.laser is not None and self.laser.active:
                     self.state_time += remaining
@@ -298,6 +316,10 @@ class Boss1(TestEnemy):
         left, bottom, right, top = self.get_bb()
         name, elapsed = (rest_pose(self) if self.state == 'rest'
                          else (animation_for(self), self.state_time))
+        if self.transition_time is not None:
+            name, elapsed = 'idle', self.visual_time
+        elif name == 'idle':
+            elapsed = self.visual_time
         self.sprite.draw_body(name, elapsed, (left, bottom, right, bottom + self.HEIGHT))
         if self.hit_elapsed < 1 / 3:
             self.sprite.draw_effect('hit_overlay', self.hit_elapsed,

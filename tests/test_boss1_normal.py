@@ -14,6 +14,7 @@ class Boss1NormalTests(unittest.TestCase):
         game_world.add_object(self.boss, game_world.ACTORS)
         self.boss.state = 'rest'
         self.boss.advance_phase()
+        self.boss.update(self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME)
 
     def tearDown(self):
         game_world.clear()
@@ -56,6 +57,8 @@ class Boss1NormalTests(unittest.TestCase):
         self.boss.update(duration + .02)
         self.assertEqual(self.boss.attack_name, '유도탄 공격')
         self.assertEqual(self.boss.state, 'homing_launch')
+        self.assertEqual(self.boss.homing_shots, 0)
+        self.boss.update(self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME)
         self.assertEqual(self.boss.homing_shots, 1)
         self.assertIn(old, game_world.objects(game_world.PROJECTILES))
         self.assertTrue(old.active)

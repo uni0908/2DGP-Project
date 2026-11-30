@@ -22,6 +22,7 @@ class Boss1HomingTests(unittest.TestCase):
         self.boss.state = 'normal_parry'
         self.boss.normal_cycles = 1
         self.boss.advance_phase()
+        self.boss.update(self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME)
 
     def tearDown(self):
         game_world.clear()

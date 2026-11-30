@@ -99,6 +99,7 @@ class BossTests(unittest.TestCase):
     def test_each_attack_restarts_fixed_volley_count(self):
         cycle = sum(self.boss.PHASE_DURATIONS.values())
         cycle += sum(self.boss.NORMAL_PHASE_DURATIONS.values()) * self.boss.NORMAL_CYCLES
+        cycle += self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME
         self.boss.update(cycle + .02)
         self.assertEqual(self.boss.pattern, 'homing')
         self.boss.state = 'homing_recover'
@@ -106,7 +107,7 @@ class BossTests(unittest.TestCase):
         self.assertEqual(self.boss.pattern, 'laser')
         self.boss.state = 'laser_recover'
         self.boss.advance_phase()
-        self.boss.update(.02)
+        self.boss.update(self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME + .02)
         self.assertEqual(self.boss.state, 'attack')
         self.assertEqual(self.boss.burst_shots, 1)
         self.assertEqual(self.boss.volley_index, 7)
@@ -186,7 +187,7 @@ class BossTests(unittest.TestCase):
         self.assertEqual(self.boss.state, 'rest')
         self.assertEqual(self.boss.get_bb()[1], 80)
         self.assertEqual(self.boss.get_bb()[3], 164)
-        self.assertEqual(self.boss.y, 122)
+        self.assertEqual(self.boss.y, 164)  # 서기 기준 좌표는 유지하고 판정 높이만 낮춘다.
         self.shoot(170)
         self.assertEqual(self.boss.hp, 30)
         self.shoot(108)

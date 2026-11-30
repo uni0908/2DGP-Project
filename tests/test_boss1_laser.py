@@ -16,6 +16,7 @@ class Boss1LaserTests(unittest.TestCase):
         self.boss.pattern = 'homing'
         self.boss.state = 'homing_recover'
         self.boss.advance_phase()
+        self.boss.update(self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME)
 
     def tearDown(self):
         game_world.clear()
@@ -38,6 +39,8 @@ class Boss1LaserTests(unittest.TestCase):
         self.assertEqual(self.boss.state, 'laser_recover')
         self.boss.update(.51)
         self.assertEqual(self.boss.pattern, 'barrage')
+        self.assertEqual(self.boss.burst_shots, 0)
+        self.boss.update(self.boss.TRANSITION_MOVE_TIME + self.boss.TRANSITION_HOLD_TIME)
         self.assertEqual(self.boss.burst_shots, 1)
 
     def test_existing_laser_keeps_sweeping_after_boss_defeat(self):
@@ -61,5 +64,6 @@ class Boss1LaserTests(unittest.TestCase):
             self.assertIsInstance(boss.laser, SweepLaser)
             boss.laser.update(6)
             boss.update(1.01)
+            boss.update(boss.TRANSITION_MOVE_TIME + boss.TRANSITION_HOLD_TIME)
             self.assertFalse(game_world.objects(game_world.PROJECTILES))
             self.assertEqual(boss.volley_index, 0)
