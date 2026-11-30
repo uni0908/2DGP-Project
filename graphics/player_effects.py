@@ -19,7 +19,7 @@ def draw_bullet(bullet):
 
 class PencilSpark:
     # Independent motifs on a 3-column, 6-row sheet, not animation frames.
-    SETTINGS = {'muzzle': (5, .065, 27), 'parry': (2, .20, 76), 'hurt': (4, .16, 60)}
+    SETTINGS = {'muzzle': (5, .065, 44), 'parry': (2, .20, 76), 'hurt': (4, .16, 140)}
 
     def __init__(self, kind, x, y, angle=0):
         self.index, self.duration, self.size = self.SETTINGS[kind]
