@@ -93,10 +93,14 @@ def update(dt):
         game_over = True
     if game_over:
         player.update(max(0, dt))
+        for effect in game_world.objects(game_world.EFFECTS):
+            effect.update(max(0, dt))
         return
     if enemy.hp <= 0:
         player.clear_input()
         player.sprite.update(player, max(0, dt))
+        for effect in game_world.objects(game_world.EFFECTS):
+            effect.update(max(0, dt))
         clear_timer += max(0, dt)
         if clear_timer >= ROUND_CLEAR_DELAY:
             transition_requested = True

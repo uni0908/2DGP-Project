@@ -1,7 +1,8 @@
 import unittest
+import math
 from unittest.mock import Mock
 from core import game_world
-from graphics.boss2_sprite import Boss2Sprite, DATA, SCALE
+from graphics.boss2_sprite import Boss2Sprite, Boss2Death, DATA, SCALE
 from actors.boss2 import Boss2
 from actors.player import Player
 
@@ -47,3 +48,49 @@ class Boss2SpriteTests(unittest.TestCase):
             args = sprite.image.clip_draw.call_args.args
             self.assertEqual(args[:4], tuple(DATA['animations'][animation]['frames'][index]['rect_pico2d']))
             self.assertEqual(args[6:], (512 * SCALE, 512 * SCALE))
+
+    def test_remaining_states_use_sheet_rows_and_clamp_or_loop_correctly(self):
+        sprite = Boss2Sprite()
+        sprite.image = Mock()
+        for state, time, name, index in (('charge', .75, 'dash_prepare', 7),
+                                        ('rush', .45, 'diagonal_dash', 1),
+                                        ('settle', .2, 'brake', 3),
+                                        ('settle', .5, 'idle', 0),
+                                        ('death', 2, 'death', 7)):
+            sprite.draw(700, 970, 1, state=state, state_time=time)
+            self.assertEqual(sprite.image.clip_draw.call_args.args[:4],
+                             tuple(DATA['animations'][name]['frames'][index]['rect_pico2d']))
+
+    def test_dash_rotates_around_same_pivot_in_all_four_directions(self):
+        sprite = Boss2Sprite()
+        sprite.image = Mock()
+        game_world.camera_y = 540
+        for direction in ((-1, 1), (1, 1), (-1, -1), (1, -1)):
+            sprite.image.reset_mock()
+            sprite.draw(700, 970, 1, state='rush', direction=direction)
+            angle = (math.atan2(direction[1], direction[0]) - 3 * math.pi / 4 + math.pi) % math.tau - math.pi
+            if abs(angle) < 1e-9:
+                args = sprite.image.clip_draw.call_args.args
+                self.assertEqual(args[4:6], (700, 430))
+            else:
+                args = sprite.image.clip_composite_draw.call_args.args
+                self.assertAlmostEqual(args[4], angle)
+                self.assertEqual(args[6:8], (700, 430))
+
+    def test_death_plays_once_without_contact_or_more_attacks(self):
+        boss = Boss2(Player(120, 144, 960, 1080))
+        game_world.add_object(boss, game_world.ACTORS)
+        boss.enabled = True
+        game_world.camera_y = 540
+        boss.take_damage(100)
+        boss.take_damage(100)
+        effect, = game_world.objects(game_world.EFFECTS)
+        self.assertIsInstance(effect, Boss2Death)
+        self.assertNotIn(boss, game_world.objects(game_world.ACTORS))
+        self.assertFalse(boss.contact_damage_enabled)
+        boss.update(10)
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        effect.update(.3)
+        self.assertIn(effect, game_world.objects(game_world.EFFECTS))
+        effect.update(.4)
+        self.assertNotIn(effect, game_world.objects(game_world.EFFECTS))

@@ -1,4 +1,4 @@
-"""세로 전장의 보스2. 해파리 대기 시트를 사용한다."""
+"""세로 전장의 보스2와 해파리 동작 연결."""
 
 import math
 
@@ -85,6 +85,10 @@ class Boss2:
         self.hp = max(0, self.hp - amount)
         if self.hp == 0:
             game_world.remove_object(self)
+            from graphics.boss2_sprite import Boss2Sprite, Boss2Death
+            if self.sprite is None:
+                self.sprite = Boss2Sprite()
+            game_world.add_object(Boss2Death(self.sprite, self.x, self.y), game_world.EFFECTS)
 
     def update(self, dt):
         if not self.enabled or self.hp <= 0 or self.player.hp <= 0:
@@ -230,4 +234,7 @@ class Boss2:
                           if self.last_homing_shot_time is not None and self.state == 'homing'
                           else None)
         self.sprite.draw(self.x, self.y, self.elapsed, radial_elapsed=radial_elapsed,
-                         homing_elapsed=homing_elapsed)
+                         homing_elapsed=homing_elapsed, state=self.state,
+                         state_time=self.state_time,
+                         direction=((self.entry_target[0] - self.entry_start[0], 0)
+                                    if self.state == 'settle' else self.rush_direction))
