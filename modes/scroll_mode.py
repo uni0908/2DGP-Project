@@ -24,7 +24,7 @@ FROG_PATROLS = ((680, 960), (1580, 1860), (2600, 2880))
 ROBOT_X = WORLD_WIDTH - 180
 MAP_DIR = PROJECT_ROOT / 'assets' / 'images' / 'forest-scroll'
 MAP_LAYERS = ('paper_background.png', 'background.png', 'midground.png',
-              'terrain.png', 'foreground.png')
+              'foreground.png')
 map_images = None
 player = None
 camera = None
