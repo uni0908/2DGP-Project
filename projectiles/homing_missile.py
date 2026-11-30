@@ -83,6 +83,9 @@ class HomingMissile(Bullet):
         # 시간 제한이나 화면 밖 이탈로는 삭제하지 않는다.
 
     def draw(self):
+        if self.sprite_bank is not None and hasattr(self.sprite_bank, 'draw_projectile'):
+            self.sprite_bank.draw_projectile(self)
+            return
         if self.sprite_bank is not None and self.parry_reward is None:
             self.sprite_bank.draw_effect('homing_missile', self.animation_time,
                                          self.x, self.y, self.WIDTH, self.HEIGHT,

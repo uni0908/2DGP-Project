@@ -25,7 +25,7 @@ class Boss2ProjectileSpriteTests(unittest.TestCase):
         self.assertEqual(missile.projectile_art, 'boss2')
         ufo = UFOPhase2(player)
         self.assertTrue(all(not isinstance(shot, JellyBullet) for shot in ufo.fire_radial()))
-        self.assertIsNone(ufo.fire_homing().projectile_art)
+        self.assertEqual(ufo.fire_homing().projectile_art, 'ufo')
 
     def test_all_four_frames_draw_with_tight_clips_and_missile_rotation(self):
         with patch.object(SPRITES, 'image', Mock(spec=pico2d.Image)) as image:

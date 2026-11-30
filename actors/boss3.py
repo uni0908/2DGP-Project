@@ -1,17 +1,9 @@
 """UFO 보스의 공용 체력과 두 페이즈."""
 
-import pico2d
 from core import game_world
 from actors.ufo_phases import UFOPhase1, UFOPhase2
 from graphics.ufo_sprite import UFOSprite
-
-
-class LaserEffects:
-    def draw_effect(self, name, elapsed, x, y, width, height, angle=0):
-        pico2d.draw_rectangle(*game_world.screen_bb((x - width / 2, y - height / 2,
-                                x + width / 2, y + height / 2)), 40, 190, 220, filled=True)
-        pico2d.draw_line(game_world.screen_x(x - width / 2), game_world.screen_y(y),
-                         game_world.screen_x(x + width / 2), game_world.screen_y(y), 210, 255, 255)
+from graphics.ufo_projectile_sprite import UFOLaserEffects as LaserEffects
 
 
 class Boss3:

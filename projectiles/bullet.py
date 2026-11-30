@@ -88,6 +88,9 @@ class Bullet:
             game_world.remove_object(self)
 
     def draw(self):
+        if self.sprite_bank is not None and hasattr(self.sprite_bank, 'draw_projectile'):
+            self.sprite_bank.draw_projectile(self)
+            return
         if self.sprite_bank is not None and self.parry_reward is None:
             self.sprite_bank.draw_effect('bullet', self.animation_time,
                                          self.x, self.y, self.WIDTH * 1.5, self.HEIGHT)

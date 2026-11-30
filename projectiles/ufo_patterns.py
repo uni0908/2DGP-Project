@@ -6,6 +6,13 @@ from core import game_world
 from projectiles.bullet import Bullet
 
 
+class UFOBullet(Bullet):
+    def draw(self):
+        from graphics.ufo_projectile_sprite import SPRITES, projectile_name
+        SPRITES.draw(projectile_name('laser', self.parry_reward), self.x, self.y,
+                     min(18, max(10, self.HEIGHT)), math.atan2(self.velocity_y, self.velocity_x))
+
+
 class WaveLaser(Bullet):
     AMPLITUDE = 90.0
     FREQUENCY = 4.5
@@ -30,8 +37,9 @@ class WaveLaser(Bullet):
             remaining -= step
 
     def draw(self):
-        color = (240, 70, 160) if self.parry_reward else (50, 205, 225)
-        pico2d.draw_rectangle(*game_world.screen_bb(self.get_bb()), *color, filled=True)
+        from graphics.ufo_projectile_sprite import SPRITES, projectile_name
+        SPRITES.draw(projectile_name('wave', self.parry_reward), self.x, self.y, 14,
+                     math.atan2(self.velocity_y, self.velocity_x))
 
 
 class FanBeam:
@@ -78,6 +86,7 @@ class FanBeam:
     def draw(self):
         if not self.active:
             return
+        from graphics.ufo_projectile_sprite import SPRITES
         sx = game_world.screen_x(self.x)
         top, bottom = game_world.screen_y(self.y), game_world.screen_y(self.ground_y)
         if self.elapsed < self.WARNING:
@@ -86,11 +95,9 @@ class FanBeam:
                 pico2d.draw_line(sx + edge * 6, top,
                                  sx + edge * self.half_width(self.ground_y, full=True), bottom,
                                  140, 155, 160)
-            pico2d.draw_line(sx, top, sx, bottom, 90, 205, 220)
+            pico2d.draw_line(sx, top, sx, bottom, 225, 165, 45)
+            SPRITES.draw('beam_origin', self.x, self.y, 24)
             return
         fade = max(0, min(1, (self.WARNING + self.EXPAND + self.HOLD + self.FADE - self.elapsed) / self.FADE))
-        color = (int(65 * fade), int(190 * fade), int(205 * fade))
-        # 화면에 보이는 구간만 수평선으로 채워 부채꼴 그림과 판정을 맞춘다.
-        for screen_y in range(max(0, int(bottom)), min(540, int(top)) + 1, 2):
-            width = self.half_width(screen_y + game_world.camera_y)
-            pico2d.draw_line(sx - width, screen_y, sx + width, screen_y, *color)
+        SPRITES.draw_fan(self, fade)
+        SPRITES.draw('beam_origin', self.x, self.y, 32, opacity=fade)

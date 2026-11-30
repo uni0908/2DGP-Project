@@ -23,6 +23,9 @@ def radial_burst(x, y, target, world_width, world_height, wave_index, art=None):
     bullets = []
     for index, angle in enumerate(angles):
         bullet_type = JellyBullet if art == 'boss2' else Bullet
+        if art == 'ufo':
+            from projectiles.ufo_patterns import UFOBullet
+            bullet_type = UFOBullet
         bullet = bullet_type(x, y, math.cos(angle), 'enemy', world_width,
                         parry_reward='doodle' if index == reward_index else None,
                         direction_y=math.sin(angle), world_height=world_height)
@@ -46,6 +49,9 @@ class ArenaHomingMissile(HomingMissile):
         self.projectile_art = art
 
     def draw(self):
+        if self.projectile_art == 'ufo':
+            from graphics.ufo_projectile_sprite import SPRITES
+            return SPRITES.draw_missile(self)
         if self.projectile_art != 'boss2':
             return super().draw()
         from graphics.boss2_projectile_sprite import SPRITES

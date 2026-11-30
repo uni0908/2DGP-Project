@@ -9,7 +9,7 @@
                  3
              ],
     "image":  "projectiles.png",
-    "status":  "static_preview_not_applied",
+    "status":  "applied_ufo_only",
     "frames":  {
                    "laser_normal":  {
                                         "includes_transparent_padding":  true,
@@ -18,7 +18,13 @@
                                                             831,
                                                             421,
                                                             415
-                                                        ]
+                                                        ],
+                                        "render_rect_pico2d":  [
+                                                                   37,
+                                                                   959,
+                                                                   348,
+                                                                   108
+                                                               ]
                                     },
                    "laser_parry_doodle":  {
                                               "includes_transparent_padding":  true,
@@ -27,7 +33,13 @@
                                                                   831,
                                                                   421,
                                                                   415
-                                                              ]
+                                                              ],
+                                              "render_rect_pico2d":  [
+                                                                         457,
+                                                                         960,
+                                                                         349,
+                                                                         108
+                                                                     ]
                                           },
                    "laser_parry_eraser":  {
                                               "includes_transparent_padding":  true,
@@ -36,7 +48,13 @@
                                                                   831,
                                                                   421,
                                                                   415
-                                                              ]
+                                                              ],
+                                              "render_rect_pico2d":  [
+                                                                         878,
+                                                                         960,
+                                                                         349,
+                                                                         107
+                                                                     ]
                                           },
                    "wave_normal":  {
                                        "includes_transparent_padding":  true,
@@ -45,7 +63,13 @@
                                                            416,
                                                            421,
                                                            415
-                                                       ]
+                                                       ],
+                                       "render_rect_pico2d":  [
+                                                                  73,
+                                                                  561,
+                                                                  292,
+                                                                  125
+                                                              ]
                                    },
                    "wave_parry_doodle":  {
                                              "includes_transparent_padding":  true,
@@ -54,7 +78,13 @@
                                                                  416,
                                                                  421,
                                                                  415
-                                                             ]
+                                                             ],
+                                             "render_rect_pico2d":  [
+                                                                        493,
+                                                                        561,
+                                                                        292,
+                                                                        124
+                                                                    ]
                                          },
                    "homing_normal":  {
                                          "includes_transparent_padding":  true,
@@ -63,7 +93,13 @@
                                                              416,
                                                              421,
                                                              415
-                                                         ]
+                                                         ],
+                                         "render_rect_pico2d":  [
+                                                                    880,
+                                                                    539,
+                                                                    342,
+                                                                    170
+                                                                ]
                                      },
                    "homing_parry_eraser":  {
                                                "includes_transparent_padding":  true,
@@ -72,7 +108,13 @@
                                                                    0,
                                                                    421,
                                                                    416
-                                                               ]
+                                                               ],
+                                               "render_rect_pico2d":  [
+                                                                          39,
+                                                                          118,
+                                                                          344,
+                                                                          171
+                                                                      ]
                                            },
                    "laser_tile":  {
                                       "includes_transparent_padding":  true,
@@ -81,7 +123,13 @@
                                                           0,
                                                           421,
                                                           416
-                                                      ]
+                                                      ],
+                                      "render_rect_pico2d":  [
+                                                                 443,
+                                                                 149,
+                                                                 377,
+                                                                 103
+                                                             ]
                                   },
                    "beam_origin":  {
                                        "includes_transparent_padding":  true,
@@ -90,7 +138,13 @@
                                                            0,
                                                            421,
                                                            416
-                                                       ]
+                                                       ],
+                                       "render_rect_pico2d":  [
+                                                                  932,
+                                                                  84,
+                                                                  242,
+                                                                  242
+                                                              ]
                                    }
                }
 }
