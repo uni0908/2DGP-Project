@@ -10,6 +10,7 @@ from modes import round2_scroll_mode as scroll, round2_boss_mode as boss
 from modes import play_mode
 from items.platform import Platform
 from items.doodle import Doodle
+from actors.boss2 import Boss2
 
 
 class Round2Tests(unittest.TestCase):
@@ -27,6 +28,11 @@ class Round2Tests(unittest.TestCase):
     def key(self, mode, key, pressed=True):
         mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN if pressed else pico2d.SDL_KEYUP,
                                             key=key)])
+
+    def ready_boss(self):
+        boss.enter()
+        boss.update(boss.reveal.DURATION)
+        boss.enemy.enabled = False  # 지형·아이템 검사는 보스 공격과 분리한다.
 
     def test_scroll_is_empty_1920_world_and_items_are_not_used(self):
         scroll.enter()
@@ -64,11 +70,12 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual((boss.player.hp, boss.player.doodle_count, boss.player.eraser_count), (3, 4, 7))
         self.assertEqual((boss.player.world_width, boss.player.world_height), (960, 1080))
         self.assertEqual((game_world.camera_x, game_world.camera_y), (0, 0))
-        self.assertEqual(sum(isinstance(obj, Platform) for obj in game_world.objects(game_world.TERRAIN)), 6)
-        self.assertEqual(game_world.objects(game_world.ACTORS), (boss.player,))
+        self.assertEqual(sum(isinstance(obj, Platform) for obj in game_world.objects(game_world.TERRAIN)), 2)
+        self.assertTrue(any(isinstance(obj, Boss2) for obj in game_world.objects(game_world.ACTORS)))
+        self.assertFalse(boss.reveal.finished)
 
     def test_vertical_camera_tracks_player_and_resets_when_leaving(self):
-        boss.enter()
+        self.ready_boss()
         boss.player.y = 800
         boss.update(0)
         self.assertEqual(game_world.camera_y, 540)
@@ -80,17 +87,17 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual((game_world.camera_x, game_world.camera_y), (0, 0))
 
     def test_vertical_arena_allows_doodle_use_and_eraser_recovery(self):
-        boss.enter()
+        self.ready_boss()
         self.key(boss, pico2d.SDLK_s)
         self.assertEqual(boss.player.doodle_count, 9)
         self.assertEqual(sum(isinstance(obj, Doodle) for obj in game_world.objects(game_world.TERRAIN)), 1)
         self.key(boss, pico2d.SDLK_d)
         boss.update(.2)
         self.assertEqual((boss.player.doodle_count, boss.player.eraser_count), (10, 9))
-        self.assertEqual(len(game_world.objects(game_world.TERRAIN)), 6)
+        self.assertEqual(len(game_world.objects(game_world.TERRAIN)), 2)
 
-    def test_actual_jumps_can_climb_every_test_platform(self):
-        boss.enter()
+    def test_actual_jumps_and_own_doodles_allow_climbing_and_returning(self):
+        self.ready_boss()
         for target_x, top in boss.PLATFORMS:
             direction = pico2d.SDLK_RIGHT if target_x > boss.player.x else pico2d.SDLK_LEFT
             self.key(boss, direction)
@@ -104,16 +111,36 @@ class Round2Tests(unittest.TestCase):
             self.key(boss, direction, False)
             self.key(boss, pico2d.SDLK_SPACE, False)
             self.assertAlmostEqual(boss.player.get_bb()[1], top)
+        for _ in range(3):
+            self.key(boss, pico2d.SDLK_SPACE)
+            boss.update(.4)
+            self.key(boss, pico2d.SDLK_DOWN)
+            self.key(boss, pico2d.SDLK_s)
+            self.key(boss, pico2d.SDLK_s, False)
+            self.key(boss, pico2d.SDLK_DOWN, False)
+            boss.update(.3)
+            self.key(boss, pico2d.SDLK_SPACE, False)
+            self.assertTrue(boss.player.grounded)
+        self.assertGreater(boss.player.get_bb()[1], 900)
         self.assertEqual(game_world.camera_y, 540)
+        self.assertEqual(boss.player.doodle_count, 7)
+        for _ in range(3):
+            self.key(boss, pico2d.SDLK_DOWN)
+            self.key(boss, pico2d.SDLK_d)
+            boss.update(.6)
+            self.key(boss, pico2d.SDLK_d, False)
+            self.key(boss, pico2d.SDLK_DOWN, False)
+        self.assertAlmostEqual(boss.player.get_bb()[1], 394)
+        self.assertEqual(boss.player.doodle_count, 10)
 
     def test_restart_resets_vertical_camera_and_rebuilds_platforms(self):
-        boss.enter()
+        self.ready_boss()
         boss.player.y = 800
         boss.update(0)
         self.key(boss, pico2d.SDLK_r)
         self.assertEqual(game_world.camera_y, 0)
         self.assertEqual(boss.player.get_bb()[1], 144)
-        self.assertEqual(len(game_world.objects(game_world.TERRAIN)), 6)
+        self.assertEqual(len(game_world.objects(game_world.TERRAIN)), 2)
 
     def test_game_over_does_not_enter_boss_and_restart_clears_it(self):
         scroll.enter()

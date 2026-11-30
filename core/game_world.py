@@ -55,7 +55,7 @@ def update(dt):
     players = [obj for obj in actors if getattr(obj, 'team', None) == 'player'
                and getattr(obj, 'hp', 0) > 0]
     enemies = [obj for obj in actors if getattr(obj, 'team', None) == 'enemy'
-               and getattr(obj, 'hp', 0) > 0]
+               and getattr(obj, 'hp', 0) > 0 and getattr(obj, 'contact_damage_enabled', True)]
     for player in players:
         for enemy in enemies:
             if overlaps(player.get_bb(), enemy.get_bb()):

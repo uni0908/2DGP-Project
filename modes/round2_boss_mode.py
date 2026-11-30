@@ -4,8 +4,9 @@ from pathlib import Path
 
 import pico2d
 from core import game_world
-from core.camera import VerticalCamera
+from core.camera import VerticalCamera, BossRevealCamera
 from actors.player import Player
+from actors.boss2 import Boss2
 from actors import player_actions
 from items.platform import Platform
 from graphics.arena_background import FlatArenaBackground
@@ -15,15 +16,16 @@ from graphics.player_hud import PlayerHealthBar
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
 WORLD_WIDTH, WORLD_HEIGHT = 960, 1080
 GROUND_Y = 144
-PLATFORMS = tuple((320 if index % 2 == 0 else 510, 264 + index * 130) for index in range(6))
+PLATFORMS = ((320, 264), (510, 394))
 background = FlatArenaBackground()
 health_bar = PlayerHealthBar()
 player = camera = font = None
+enemy = reveal = None
 game_over = False
 
 
 def enter(player_state=None):
-    global player, camera, game_over
+    global player, camera, enemy, reveal, game_over
     game_world.clear()
     player = Player(120, GROUND_Y, WORLD_WIDTH, world_height=WORLD_HEIGHT)
     if player_state is not None:
@@ -34,13 +36,17 @@ def enter(player_state=None):
     game_world.add_object(player, game_world.ACTORS)
     for x, top in PLATFORMS:
         game_world.add_object(Platform(x, top), game_world.TERRAIN)
+    enemy = Boss2(player, WORLD_WIDTH, WORLD_HEIGHT)
+    game_world.add_object(enemy, game_world.ACTORS)
+    reveal = BossRevealCamera(0, WORLD_HEIGHT - WINDOW_HEIGHT)
     game_over = False
 
 
 def exit():
-    global player, camera, font
+    global player, camera, font, enemy, reveal
     game_world.clear()
     player = camera = font = None
+    enemy = reveal = None
     background.clear()
     health_bar.image = None
 
@@ -55,7 +61,7 @@ def handle_events(events=None):
             if event.key == pico2d.SDLK_r:
                 enter()
                 continue
-        if game_over:
+        if game_over or enemy.hp <= 0 or not reveal.finished:
             continue
         if (event.type == pico2d.SDL_WINDOWEVENT
                 and event.event == pico2d.SDL_WINDOWEVENT_FOCUS_LOST):
@@ -71,7 +77,14 @@ def handle_events(events=None):
 
 def update(dt):
     global game_over
-    if game_over:
+    if not reveal.finished:
+        dt = reveal.update(dt)
+        camera.y = game_world.camera_y = reveal.y
+        if not reveal.finished:
+            return
+        player.clear_input()
+        enemy.enabled = True
+    if game_over or enemy.hp <= 0:
         player.update(max(0, dt))
         return
     remaining = max(0, dt)
@@ -81,6 +94,9 @@ def update(dt):
         remaining -= step
         if player.hp <= 0:
             game_over = True
+            player.clear_input()
+            break
+        if enemy.hp <= 0:
             player.clear_input()
             break
     camera.follow(player.y)
@@ -95,10 +111,20 @@ def draw():
     background.draw(rows=2)
     game_world.draw()
     health_bar.draw(player.hp)
-    font.draw(260, 510, '2라운드 보스전 · 세로 전장 시험', (40, 50, 65))
+    font.draw(260, 510, '2라운드 보스전 · 자유 세로 전장', (40, 50, 65))
     font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 50, 65))
     font.draw(20, 45, 'Space 점프 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 50, 65))
-    font.draw(20, 20, '발판을 따라 올라가 보세요. 보스와 공격 패턴은 준비 중입니다.', (40, 50, 65))
+    font.draw(20, 20, '낙서로 높이를 선택하세요. 아래+D로 발판을 회수할 수 있습니다.', (40, 50, 65))
+    if not reveal.finished:
+        font.draw(260, 270, '위쪽의 보스를 확인한 뒤 전투가 시작됩니다', (80, 55, 115))
+    if enemy.is_visible:
+        pico2d.draw_rectangle(680, 505, 680 + 240 * enemy.hp / enemy.MAX_HP, 515,
+                              160, 65, 95, filled=True)
+    elif enemy.hp > 0 and reveal.finished:
+        direction = '위' if enemy.y > game_world.camera_y + WINDOW_HEIGHT else '아래'
+        font.draw(730, 510, f'보스: {direction}쪽', (115, 55, 100))
     if game_over:
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
+    elif enemy.hp <= 0:
+        font.draw(300, 270, '보스2 처치! R 다시 도전', (40, 100, 60))
     pico2d.update_canvas()
