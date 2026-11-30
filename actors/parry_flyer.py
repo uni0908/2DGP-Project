@@ -4,6 +4,7 @@ import math
 from core import game_world
 from projectiles.bullet import Bullet
 from graphics.parry_flyer_sprite import ParryFlyerSprite, FIRE_TIME
+from graphics.parry_flyer_projectile_sprite import SPRITES
 
 
 class ParryFlyer:
@@ -55,6 +56,7 @@ class ParryFlyer:
         shot = Bullet(x, y, dx, 'enemy', self.player.world_width,
                       parry_reward=reward, direction_y=dy)
         shot.speed = 180 if reward else 230
+        shot.sprite_bank = SPRITES
         game_world.add_object(shot, game_world.PROJECTILES)
         self.shots += 1
 
