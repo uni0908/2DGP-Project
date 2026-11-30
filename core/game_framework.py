@@ -3,16 +3,18 @@
 from time import perf_counter
 
 import pico2d
+from graphics.page_turn import PageTurn
 
 current_mode = None
 next_mode = None
 next_arguments = {}
 running = False
+page_turn = None
 
 
 def change_mode(mode, **enter_arguments):
     global next_mode, next_arguments
-    if mode is not current_mode:
+    if page_turn is None and mode is not current_mode:
         next_mode = mode
         next_arguments = enter_arguments
 
@@ -33,11 +35,27 @@ def apply_mode_change():
     current_mode.enter(**arguments)
 
 
+def present_frame():
+    """장면과 전환을 한 번에 표시해 중간 화면의 깜빡임을 피한다."""
+    if page_turn is not None:
+        page_turn.draw()
+    pico2d.update_canvas()
+
+
+def begin_page_turn():
+    global page_turn
+    page_turn = PageTurn()
+    player = getattr(current_mode, 'player', None)
+    if player is not None:
+        player.clear_input()
+
+
 def run(start_mode, shortcuts=None):
-    global current_mode, next_mode, next_arguments, running
+    global current_mode, next_mode, next_arguments, running, page_turn
     shortcuts = shortcuts or {}
     current_mode, next_mode, running = None, start_mode, True
     next_arguments = {}
+    page_turn = None
     try:
         apply_mode_change()
         previous_time = perf_counter()
@@ -49,18 +67,32 @@ def run(start_mode, shortcuts=None):
             for event in pico2d.get_events():
                 if event.type == pico2d.SDL_QUIT:
                     quit()
+                elif (event.type == pico2d.SDL_KEYDOWN and event.key == pico2d.SDLK_ESCAPE
+                      and page_turn is not None):
+                    quit()
+                elif page_turn is not None:
+                    continue
                 elif event.type == pico2d.SDL_KEYDOWN and event.key in shortcuts:
                     change_mode(shortcuts[event.key])
                 else:
                     events.append(event)
             if not running:
                 break
-            if next_mode is None and current_mode.handle_events(events) is False:
+            if page_turn is None and next_mode is None and current_mode.handle_events(events) is False:
                 quit()
             if not running:
                 break
-            apply_mode_change()
-            current_mode.update(dt)
+            if page_turn is None and next_mode is not None:
+                begin_page_turn()
+            if page_turn is not None:
+                if page_turn.update(dt):
+                    apply_mode_change()
+                if page_turn.finished:
+                    page_turn = None
+            else:
+                current_mode.update(dt)
+                if next_mode is not None:
+                    begin_page_turn()
             current_mode.draw()
             pico2d.delay(0.01)
     finally:
@@ -69,3 +101,4 @@ def run(start_mode, shortcuts=None):
         current_mode = next_mode = None
         next_arguments = {}
         running = False
+        page_turn = None

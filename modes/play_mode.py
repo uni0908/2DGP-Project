@@ -155,4 +155,4 @@ def draw():
     elif enemy.hp <= 0:
         font.draw(WINDOW_WIDTH / 2 - 120, WINDOW_HEIGHT - 90,
                   '보스 처치! 2라운드로 이동합니다', (30, 80, 30))
-    pico2d.update_canvas()
+    game_framework.present_frame()

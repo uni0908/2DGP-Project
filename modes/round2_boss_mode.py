@@ -151,4 +151,4 @@ def draw():
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
     elif enemy.hp <= 0:
         font.draw(260, 270, '보스2 처치! 3라운드로 이동합니다', (40, 100, 60))
-    pico2d.update_canvas()
+    game_framework.present_frame()

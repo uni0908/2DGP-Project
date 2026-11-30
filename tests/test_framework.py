@@ -22,8 +22,8 @@ class FrameworkTests(unittest.TestCase):
         log = []
         first, second = self.mode('first', log), self.mode('second', log)
         events = [[], [SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_F2)],
-                  [SimpleNamespace(type=pico2d.SDL_QUIT)]]
-        with patch.object(pico2d, 'get_events', side_effect=events), patch.object(pico2d, 'delay'):
+                  *([[]] * 16), [SimpleNamespace(type=pico2d.SDL_QUIT)]]
+        with patch.object(pico2d, 'get_events', side_effect=events), patch.object(pico2d, 'delay'), patch.object(game_framework, 'perf_counter', side_effect=[i * .05 for i in range(30)]):
             game_framework.run(first, {pico2d.SDLK_F2: second})
         self.assertLess(log.index(('first', 'exit')), log.index(('second', 'enter')))
         self.assertEqual(log.count(('first', 'update')), 1)

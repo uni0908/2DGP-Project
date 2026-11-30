@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import pico2d
-from core import game_world
+from core import game_world, game_framework
 from core.camera import VerticalCamera
 from actors.player import Player
 from actors.boss3 import Boss3
@@ -113,4 +113,4 @@ def draw():
     font.draw(20, 45, 'Space 점프·패링 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 55, 80))
     if game_over or enemy.hp <= 0:
         font.draw(260, 270, '게임 오버! R 재시작' if game_over else 'UFO 처치! R 다시 도전', (145, 65, 90))
-    pico2d.update_canvas()
+    game_framework.present_frame()

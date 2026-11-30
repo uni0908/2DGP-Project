@@ -106,4 +106,4 @@ def draw():
     font.draw(20, 20, '오른쪽 끝: 2라운드 보스전 / R 재시작 / Esc 종료', (40, 50, 65))
     if game_over:
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
-    pico2d.update_canvas()
+    game_framework.present_frame()

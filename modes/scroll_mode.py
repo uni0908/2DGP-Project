@@ -4,8 +4,7 @@ from pathlib import Path
 
 import pico2d
 from core.paths import PROJECT_ROOT
-from core import game_framework
-from core import game_world
+from core import game_world, game_framework
 from modes import play_mode
 from core.camera import Camera
 from actors.player import Player
@@ -143,4 +142,4 @@ def draw():
         font.draw(300, WINDOW_HEIGHT / 2, '게임 오버! R: 재시작 / Esc: 종료', (180, 30, 30))
     elif player.x >= WORLD_WIDTH - player.WIDTH / 2 - 0.001 and robot_is_alive():
         font.draw(260, 40, '고양이 로봇을 처치해야 보스전으로 이동할 수 있어요', (140, 60, 40))
-    pico2d.update_canvas()
+    game_framework.present_frame()
