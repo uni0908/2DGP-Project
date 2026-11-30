@@ -67,5 +67,9 @@ class Eraser:
             self.active = False
             game_world.remove_object(self)
 
+    def get_bb(self):
+        return (self.x - self.WIDTH / 2, self.y - self.HEIGHT / 2,
+                self.x + self.WIDTH / 2, self.y + self.HEIGHT / 2)
+
     def draw(self):
         pico2d.draw_rectangle(*game_world.screen_bb(self.get_bb()), 220, 100, 140, filled=True)

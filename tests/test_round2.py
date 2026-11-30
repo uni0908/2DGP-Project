@@ -10,6 +10,7 @@ from modes import round2_scroll_mode as scroll, round2_boss_mode as boss
 from modes import play_mode
 from items.platform import Platform
 from items.doodle import Doodle
+from items.eraser import Eraser
 from actors.boss2 import Boss2
 
 
@@ -119,6 +120,26 @@ class Round2Tests(unittest.TestCase):
             self.key(boss, pico2d.SDLK_DOWN, False)
         self.assertAlmostEqual(boss.player.get_bb()[1], boss.GROUND_Y)
         self.assertEqual(boss.player.doodle_count, 10)
+
+    def test_airborne_eraser_renders_with_vertical_camera(self):
+        for downward in (False, True):
+            with self.subTest(downward=downward):
+                self.ready_boss()
+                boss.player.y = 800
+                boss.player.grounded = False
+                boss.update(0)
+                if downward:
+                    self.key(boss, pico2d.SDLK_DOWN)
+                self.key(boss, pico2d.SDLK_d)
+                boss.update(.01)
+                eraser, = [obj for obj in game_world.objects(game_world.PROJECTILES)
+                           if isinstance(obj, Eraser)]
+                self.assertEqual(eraser.downward, downward)
+                with patch('items.eraser.pico2d.draw_rectangle') as draw:
+                    eraser.draw()
+                x, y = eraser.x, eraser.y - game_world.camera_y
+                draw.assert_called_once_with(x - 10, y - 6, x + 10, y + 6,
+                                             220, 100, 140, filled=True)
 
     def test_restart_resets_vertical_camera_without_fixed_platforms(self):
         self.ready_boss()
