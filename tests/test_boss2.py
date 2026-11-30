@@ -1,6 +1,7 @@
 """보스2의 등장 연출·가시 피격·전투 활성화 검사."""
 
 import unittest
+import math
 from types import SimpleNamespace
 
 import pico2d
@@ -8,6 +9,7 @@ from core import game_world
 from actors.player import Player
 from actors.boss2 import Boss2
 from projectiles.bullet import Bullet
+from projectiles.boss2_patterns import ArenaHomingMissile
 from modes import round2_boss_mode as mode
 
 
@@ -75,3 +77,65 @@ class Boss2Tests(unittest.TestCase):
         self.assertFalse(mode.reveal.finished)
         self.assertFalse(mode.enemy.enabled)
         self.assertEqual((game_world.camera_x, game_world.camera_y), (0, 0))
+
+    def test_radial_has_eight_equal_speed_directions_and_doodle_parry(self):
+        self.boss.y = 800
+        bullets = self.boss.fire_radial()
+        self.assertEqual(len(bullets), 8)
+        self.assertEqual(sum(b.parry_reward == 'doodle' for b in bullets), 1)
+        for bullet in bullets:
+            self.assertAlmostEqual(math.hypot(bullet.velocity_x, bullet.velocity_y) * bullet.speed, 170)
+            self.assertEqual(bullet.world_height, 1080)
+            bullet.update(.1)
+            self.assertTrue(bullet.active)  # 화면 위지만 월드 안에서는 유지한다.
+        rotated = self.boss.fire_radial()
+        self.assertNotEqual(bullets[0].velocity_y, rotated[0].velocity_y)
+
+    def test_radial_projectiles_expire_at_world_edges(self):
+        self.boss.x, self.boss.y = 480, 540
+        bullets = self.boss.fire_radial()
+        for bullet in bullets:
+            bullet.update(20)
+            self.assertFalse(bullet.active)
+
+    def test_homing_turns_toward_player_has_parry_and_population_limit(self):
+        self.boss.shots = 1
+        missile = self.boss.fire_homing()
+        self.assertIsInstance(missile, ArenaHomingMissile)
+        self.assertEqual(missile.parry_reward, 'eraser')
+        initial_angle = missile.angle
+        self.player.x, self.player.y = 900, 700
+        missile.update(.1)
+        self.assertNotEqual(missile.angle, initial_angle)
+        self.assertLessEqual(abs(missile.angle - initial_angle), missile.turn_speed * .1 + .0001)
+        for _ in range(10):
+            self.boss.fire_homing()
+        self.assertEqual(sum(isinstance(obj, ArenaHomingMissile)
+                             for obj in game_world.objects(game_world.PROJECTILES)), 4)
+
+    def test_offscreen_boss_attacks_only_after_intro(self):
+        mode.enter()
+        mode.update(mode.reveal.DURATION - .01)
+        self.assertFalse(game_world.objects(game_world.PROJECTILES))
+        mode.update(.01)
+        mode.update(.36)
+        self.assertTrue(mode.enemy.shot_warning)
+        mode.update(.65)
+        self.assertEqual(len(game_world.objects(game_world.PROJECTILES)), 8)
+        self.assertFalse(mode.enemy.is_visible)
+        self.assertFalse(mode.enemy.bullet_vulnerable)
+
+    def test_homing_leaves_world_and_doodle_blocks_it(self):
+        missile = self.boss.fire_homing()
+        missile.x, missile.y, missile.angle = 970, 700, 0
+        missile.target = None
+        missile.update(.1)
+        self.assertFalse(missile.active)
+        from items.doodle import Doodle
+        doodle = Doodle(500, 700)
+        game_world.add_object(doodle, game_world.TERRAIN)
+        missile = self.boss.fire_homing()
+        missile.x, missile.y, missile.angle, missile.target = 600, 700, math.pi, None
+        missile.update(1)
+        self.assertFalse(missile.active)
+        self.assertEqual(doodle.hp, 19)

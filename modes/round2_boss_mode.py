@@ -122,7 +122,15 @@ def draw():
                               160, 65, 95, filled=True)
     elif enemy.hp > 0 and reveal.finished:
         direction = '위' if enemy.y > game_world.camera_y + WINDOW_HEIGHT else '아래'
-        font.draw(730, 510, f'보스: {direction}쪽', (115, 55, 100))
+        color = (205, 105, 35) if enemy.shot_warning else (115, 55, 100)
+        font.draw(730, 510, f'보스: {direction}쪽', color)
+        edge_y, sign = (460, 1) if direction == '위' else (80, -1)
+        marker_x = max(40, min(WINDOW_WIDTH - 40, game_world.screen_x(enemy.x)))
+        pico2d.draw_line(marker_x - 9, edge_y - 9 * sign, marker_x, edge_y, *color)
+        pico2d.draw_line(marker_x + 9, edge_y - 9 * sign, marker_x, edge_y, *color)
+    if reveal.finished and enemy.hp > 0:
+        suffix = ' 예고' if enemy.shot_warning else ''
+        font.draw(670, 482, enemy.attack_name + suffix, (115, 55, 100))
     if game_over:
         font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
     elif enemy.hp <= 0:
