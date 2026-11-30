@@ -1,0 +1,51 @@
+﻿{
+    "direction":  "right_for_directional_projectiles",
+    "image_size":  [
+                       1254,
+                       1254
+                   ],
+    "grid":  [
+                 2,
+                 2
+             ],
+    "image":  "projectiles.png",
+    "status":  "static_preview_not_applied",
+    "frames":  {
+                   "radial_normal":  {
+                                         "includes_transparent_padding":  true,
+                                         "rect_pico2d":  [
+                                                             0,
+                                                             627,
+                                                             627,
+                                                             627
+                                                         ]
+                                     },
+                   "radial_parry_doodle":  {
+                                               "includes_transparent_padding":  true,
+                                               "rect_pico2d":  [
+                                                                   627,
+                                                                   627,
+                                                                   627,
+                                                                   627
+                                                               ]
+                                           },
+                   "homing_normal":  {
+                                         "includes_transparent_padding":  true,
+                                         "rect_pico2d":  [
+                                                             0,
+                                                             0,
+                                                             627,
+                                                             627
+                                                         ]
+                                     },
+                   "homing_parry_eraser":  {
+                                               "includes_transparent_padding":  true,
+                                               "rect_pico2d":  [
+                                                                   627,
+                                                                   0,
+                                                                   627,
+                                                                   627
+                                                               ]
+                                           }
+               }
+}
