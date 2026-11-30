@@ -95,6 +95,10 @@ class Bullet:
             self.sprite_bank.draw_effect('bullet', self.animation_time,
                                          self.x, self.y, self.WIDTH * 1.5, self.HEIGHT)
             return
+        if self.team == 'player':
+            from graphics.player_effects import draw_bullet
+            draw_bullet(self)
+            return
         color = (40, 100, 220) if self.team == 'player' else (220, 70, 40)
         if self.parry_reward == 'doodle':
             color = (240, 70, 160)

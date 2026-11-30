@@ -109,10 +109,7 @@ class PlayerSprite:
         self.draw_frame(self.image, player, frame)
         effect = None
         elapsed = 0.0
-        if player.parry_feedback_timer > .65:
-            effect = 'parry_success_flash'
-            elapsed = .8 - player.parry_feedback_timer
-        elif player.parry_timer > 0:
+        if player.parry_timer > 0:
             effect = 'parry_attempt_trail'
             elapsed = player.PARRY_WINDOW - player.parry_timer
         if effect:

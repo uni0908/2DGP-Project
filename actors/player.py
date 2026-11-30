@@ -1,10 +1,12 @@
 """플레이어의 위치와 이동을 관리한다."""
 
+import math
 import pico2d
 from core import game_world
 from projectiles.bullet import Bullet
 from items.doodle import overlaps
 from graphics.player_sprite import PlayerSprite
+from graphics.player_effects import spawn_spark
 from items.powerups import KINDS, RAPID_INTERVAL, use_item
 
 
@@ -102,6 +104,7 @@ class Player:
         self.parry_timer = 0.0
         self.invincibility_timer = self.INVINCIBILITY_TIME
         self.hurt_timer = 0.125
+        spawn_spark('hurt', self.x, self.y)
         if self.hp == 0:
             self.clear_input()
 
@@ -173,6 +176,7 @@ class Player:
         self.grounded = False
         self.last_parry_reward = bullet.parry_reward
         self.parry_feedback_timer = 0.8
+        spawn_spark('parry', bullet.x, bullet.y)
         return True
 
     def jump(self):
@@ -248,6 +252,8 @@ class Player:
                                          self.world_width, direction_y=aim_y,
                                          world_height=self.world_height or 540),
                                   game_world.PROJECTILES)
+            angle = math.atan2(aim_y, aim_x)
+            spawn_spark('muzzle', x + math.cos(angle) * 8, y + math.sin(angle) * 8, angle)
             if self.rapid_ammo > 0:
                 self.rapid_ammo -= 1
             self.fire_timer = RAPID_INTERVAL if self.rapid_ammo > 0 else self.FIRE_INTERVAL
