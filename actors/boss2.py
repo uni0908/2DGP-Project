@@ -46,6 +46,7 @@ class Boss2:
         self.rush_direction = (0.0, -1.0)
         self.rush_distance = 0.0
         self.sprite = None
+        self.last_radial_shot_time = None
 
     @property
     def attack_name(self):
@@ -127,6 +128,7 @@ class Boss2:
         self.fire_timer, self.shots = self.ATTACK_PREPARATION, 0
 
     def fire_radial(self):
+        self.last_radial_shot_time = self.elapsed
         bullets = radial_burst(self.x, self.y, self.player, self.world_width, self.world_height,
                                self.wave_index)
         self.wave_index += 1
@@ -219,4 +221,7 @@ class Boss2:
         if self.sprite is None:
             from graphics.boss2_sprite import Boss2Sprite
             self.sprite = Boss2Sprite()
-        self.sprite.draw(self.x, self.y, self.elapsed)
+        radial_elapsed = (self.elapsed - self.last_radial_shot_time
+                          if self.last_radial_shot_time is not None and self.state == 'radial'
+                          else None)
+        self.sprite.draw(self.x, self.y, self.elapsed, radial_elapsed=radial_elapsed)

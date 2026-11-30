@@ -1,4 +1,4 @@
-"""보스2 해파리의 첫 적용: 대기·부유 행만 사용한다."""
+"""보스2 해파리의 대기·부유와 방사형 탄막 발사 동작."""
 
 import json
 import pico2d
@@ -18,11 +18,16 @@ class Boss2Sprite:
     def __init__(self):
         self.image = None
 
-    def draw(self, x, y, elapsed):
+    def draw(self, x, y, elapsed, radial_elapsed=None):
         if self.image is None:
             self.image = pico2d.load_image(str(ASSET_DIR / DATA['image']))
-        index = int(max(0, elapsed) * IDLE['fps']) % IDLE['frame_count']
-        frame = IDLE['frames'][index]
+        animation = IDLE
+        radial = DATA['animations']['radial_attack']
+        if radial_elapsed is not None and 0 <= radial_elapsed < radial['duration_seconds']:
+            animation, elapsed = radial, radial_elapsed
+        index = int(max(0, elapsed) * animation['fps'])
+        index = index % animation['frame_count'] if animation['loop'] else min(index, animation['frame_count'] - 1)
+        frame = animation['frames'][index]
         width, height = DATA['grid']['cell_size_px']
         pivot_x, pivot_y = DATA['pivot']['pixels']
         self.image.clip_draw(*frame['rect_pico2d'],
