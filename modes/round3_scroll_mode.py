@@ -6,7 +6,6 @@ from core import game_world, game_framework
 from core.camera import Camera
 from actors.player import Player
 from graphics.player_hud import PlayerHealthBar
-from items.powerups import draw_inventory
 from modes import round3_boss_mode
 
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
@@ -87,12 +86,6 @@ def draw():
     pico2d.draw_line(0, GROUND_Y, WINDOW_WIDTH, GROUND_Y, 130, 140, 140)
     game_world.draw()
     health_bar.draw(player.hp)
-    draw_inventory(player, font)
-    font.draw(260, 510, '3라운드 횡스크롤 · 임시 전장', (40, 50, 65))
-    font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 50, 65))
-    font.draw(20, 72, f'거리 {int(player.x)} / {WORLD_WIDTH} · 오른쪽 끝: UFO 보스전', (40, 50, 65))
-    font.draw(20, 45, '방향키 이동 / Space 점프 / Shift 대시 / A 사격', (40, 50, 65))
-    font.draw(20, 20, '일반 아이템 1·2·3 / R 재시작 / Esc 종료', (40, 50, 65))
     if game_over:
-        font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
+        font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

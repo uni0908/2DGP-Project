@@ -9,12 +9,13 @@ from actors.boss3 import Boss3
 from actors import player_actions
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
-from items.powerups import draw_inventory
+from graphics.clear_screen import ClearScreen
 
 WINDOW_WIDTH, WINDOW_HEIGHT = 960, 540
 GROUND_Y = 144
 background = FlatArenaBackground()
 health_bar = PlayerHealthBar()
+clear_screen = ClearScreen()
 player = enemy = camera = font = None
 game_over = False
 
@@ -110,13 +111,8 @@ def draw():
     background.draw(rows=2 if enemy.phase == 2 or enemy.change_time is not None else 1)
     game_world.draw()
     health_bar.draw(player.hp)
-    draw_inventory(player, font)
-    font.draw(260, 510, f'UFO · {enemy.phase}페이즈 · HP {int(enemy.hp)}/{enemy.MAX_HP}', (40, 55, 80))
-    font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 55, 80))
-    font.draw(260, 454, enemy.attack_name, (70, 65, 125))
-    font.draw(20, 45, 'Space 점프·패링 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 55, 80))
     if game_over:
-        font.draw(260, 270, '게임 오버! R 재시작', (145, 65, 90))
+        font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     elif enemy.death_finished:
-        font.draw(260, 270, '클리어! UFO 처치 / R 다시 도전', (60, 110, 80))
+        clear_screen.draw()
     game_framework.present_frame()

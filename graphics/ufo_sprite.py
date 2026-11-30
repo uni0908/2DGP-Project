@@ -41,6 +41,8 @@ class UFODeath:
     FALL_GRAVITY = 1000.0
 
     def __init__(self, sprite, x, y, camera_y):
+        from graphics.cat_robot_sprite import CatRobotSprite, CatRobotDeath
+        self.explosion = CatRobotDeath(CatRobotSprite(), x, y, 1)
         self.sprite = sprite
         self.x, self.y = x, y
         self.start_y, self.camera_y = y, camera_y
@@ -51,6 +53,7 @@ class UFODeath:
         if self.finished:
             return
         self.elapsed += max(0, dt)
+        self.explosion.update(dt)
         fall_time = max(0, self.elapsed - self.SHAKE_TIME - DATA['animations']['death']['duration_seconds'])
         self.y = self.start_y - 50 * fall_time - .5 * self.FALL_GRAVITY * fall_time ** 2
         if self.y + DATA['cell_size'][1] / 2 < self.camera_y:
@@ -65,3 +68,4 @@ class UFODeath:
             shake = 3 * math.sin(self.elapsed * 70) * (1 - self.elapsed / self.SHAKE_TIME)
         self.sprite.draw(self.x + shake, self.y, 2, max(0, self.elapsed - self.SHAKE_TIME),
                          hover=False, action='death')
+        self.explosion.draw()

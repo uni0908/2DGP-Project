@@ -13,7 +13,6 @@ from actors.scroll_enemy import OctopusSpawner
 from actors.frog_enemy import FrogEnemy
 from actors.cat_robot import CatRobot
 from actors.parry_flyer import ParryFlyerSpawner
-from items.powerups import place_pickups, draw_inventory
 
 health_bar = PlayerHealthBar()
 
@@ -42,7 +41,6 @@ def enter():
     player = Player(PLAYER_START_X, GROUND_Y, WORLD_WIDTH)
     camera = Camera(WINDOW_WIDTH, WORLD_WIDTH)
     game_world.add_object(player, game_world.ACTORS)
-    place_pickups(player, (520, 1120, 1460, 2100, 2400, 3040), GROUND_Y)
     for left, right in FROG_PATROLS:
         game_world.add_object(FrogEnemy(left, right, player, GROUND_Y), game_world.ACTORS)
     game_world.add_object(CatRobot(ROBOT_X, player, GROUND_Y, WINDOW_WIDTH), game_world.ACTORS)
@@ -131,15 +129,6 @@ def draw():
     map_images[-1].clip_draw(int(camera.x), 0, WINDOW_WIDTH, WINDOW_HEIGHT,
                              WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2)
     health_bar.draw(player.hp)
-    draw_inventory(player, font)
-    font.draw(520, WINDOW_HEIGHT - 28, '방향키 이동 / Space 점프 / A 사격', (45, 60, 50))
-    font.draw(520, WINDOW_HEIGHT - 55, 'Shift 대시 / R 재시작 / Esc 종료', (60, 70, 60))
-    font.draw(520, WINDOW_HEIGHT - 82, '낙서·지우개는 보스전에서 사용', (60, 70, 60))
-    font.draw(520, WINDOW_HEIGHT - 109, f'거리 {int(player.x)} / {WORLD_WIDTH}   낙서 {player.doodle_count}   지우개 {player.eraser_count}',
-              (60, 70, 60))
-    font.draw(20, 20, '공중 Space 재입력: 분홍탄은 낙서 / 하늘탄은 지우개 획득', (70, 60, 100))
     if game_over:
-        font.draw(300, WINDOW_HEIGHT / 2, '게임 오버! R: 재시작 / Esc: 종료', (180, 30, 30))
-    elif player.x >= WORLD_WIDTH - player.WIDTH / 2 - 0.001 and robot_is_alive():
-        font.draw(260, 40, '고양이 로봇을 처치해야 보스전으로 이동할 수 있어요', (140, 60, 40))
+        font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

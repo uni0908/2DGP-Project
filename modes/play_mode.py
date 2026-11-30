@@ -10,7 +10,6 @@ from actors import player_actions
 from actors.boss1 import Boss1
 from graphics.player_hud import PlayerHealthBar
 from modes import round2_scroll_mode
-from items.powerups import draw_inventory
 
 health_bar = PlayerHealthBar()
 
@@ -136,23 +135,6 @@ def draw():
                         WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2)
     game_world.draw()
     health_bar.draw(player.hp)
-    draw_inventory(player, font)
-    font.draw(250, WINDOW_HEIGHT - 30,
-              f'[S] 낙서: {player.doodle_count}   [D] 지우개: {player.eraser_count}',
-              (30, 30, 30))
-    font.draw(20, WINDOW_HEIGHT - 100, '좌우 이동 / 아래 수그리기 / Space 점프 / Shift 대시 / A 연사 / Esc 종료',
-              (30, 30, 30))
-    font.draw(20, WINDOW_HEIGHT - 126, '아래 + S: 발밑 낙서 생성 / 아래 + D: 발판 지우기', (30, 30, 30))
-    font.draw(20, WINDOW_HEIGHT - 154, f'{enemy.NAME} · {enemy.attack_name}', (90, 50, 70))
-    font.draw(20, 45, 'Space: 짧게/길게 점프  |  공중 재입력: 분홍·하늘탄 패링',
-              (30, 30, 30))
-    if player.parry_feedback_timer > 0:
-        reward_name = '낙서' if player.last_parry_reward == 'doodle' else '지우개'
-        font.draw(20, 20, f'패링 성공! {reward_name} +1', (150, 30, 120))
     if game_over:
-        font.draw(WINDOW_WIDTH / 2 - 160, WINDOW_HEIGHT / 2,
-                  '게임 오버! R: 재시작 / Esc: 종료', (180, 30, 30))
-    elif enemy.hp <= 0:
-        font.draw(WINDOW_WIDTH / 2 - 120, WINDOW_HEIGHT - 90,
-                  '보스 처치! 2라운드로 이동합니다', (30, 80, 30))
+        font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

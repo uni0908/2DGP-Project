@@ -158,19 +158,17 @@ class PowerupModeTests(unittest.TestCase):
         game_framework.next_mode = None
         game_framework.next_arguments = {}
 
-    def test_pickup_layout_restart_and_both_scroll_modes_allow_number_keys(self):
+    def test_demo_has_no_placed_pickups_and_number_keys_still_work(self):
         for mode in (scroll_mode, round2_scroll_mode):
             mode.enter()
-            self.assertEqual(len(game_world.objects(game_world.PICKUPS)), 6)
-            pickup = game_world.objects(game_world.PICKUPS)[0]
-            mode.player.x = pickup.x
-            mode.update(.01)
+            self.assertFalse(game_world.objects(game_world.PICKUPS))
+            mode.player.inventory['shield'] = 1
             self.assertEqual(mode.player.inventory['shield'], 1)
             mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_1)])
             self.assertTrue(mode.player.shield_active)
             mode.enter()
             self.assertFalse(mode.player.shield_active)
-            self.assertEqual(len(game_world.objects(game_world.PICKUPS)), 6)
+            self.assertFalse(game_world.objects(game_world.PICKUPS))
             mode.exit()
 
     def test_full_connected_path_preserves_inventory_and_active_effects(self):

@@ -10,7 +10,6 @@ from actors.boss2 import Boss2
 from actors import player_actions
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
-from items.powerups import draw_inventory
 from modes import round3_scroll_mode
 
 
@@ -130,29 +129,16 @@ def draw():
     background.draw(rows=2)
     game_world.draw()
     health_bar.draw(player.hp)
-    draw_inventory(player, font)
-    font.draw(260, 510, '2라운드 보스전 · 자유 세로 전장', (40, 50, 65))
-    font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 50, 65))
-    font.draw(20, 45, 'Space 점프 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 50, 65))
-    font.draw(20, 20, '낙서로 높이를 선택하세요. 아래+D로 발판을 회수할 수 있습니다.', (40, 50, 65))
-    if not reveal.finished:
-        font.draw(260, 270, '위쪽의 보스를 확인한 뒤 전투가 시작됩니다', (80, 55, 115))
     if enemy.is_visible:
         pico2d.draw_rectangle(680, 505, 680 + 240 * enemy.hp / enemy.MAX_HP, 515,
                               160, 65, 95, filled=True)
     elif enemy.hp > 0 and reveal.finished and enemy.state not in ('charge', 'rush', 'vanish'):
-        direction = '위' if enemy.y > game_world.camera_y + WINDOW_HEIGHT else '아래'
-        color = (205, 105, 35) if enemy.shot_warning else (115, 55, 100)
-        font.draw(730, 510, f'보스: {direction}쪽', color)
-        edge_y, sign = (460, 1) if direction == '위' else (80, -1)
+        above = enemy.y > game_world.camera_y + WINDOW_HEIGHT
+        edge_y, sign = (460, 1) if above else (80, -1)
         marker_x = max(40, min(WINDOW_WIDTH - 40, game_world.screen_x(enemy.x)))
+        color = (205, 105, 35) if enemy.shot_warning else (115, 55, 100)
         pico2d.draw_line(marker_x - 9, edge_y - 9 * sign, marker_x, edge_y, *color)
         pico2d.draw_line(marker_x + 9, edge_y - 9 * sign, marker_x, edge_y, *color)
-    if reveal.finished and enemy.hp > 0:
-        suffix = ' 예고' if enemy.shot_warning else ''
-        font.draw(260, 454, enemy.attack_name + suffix, (115, 55, 100))
     if game_over:
-        font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
-    elif enemy.hp <= 0:
-        font.draw(260, 270, '보스2 처치! 3라운드로 이동합니다', (40, 100, 60))
+        font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

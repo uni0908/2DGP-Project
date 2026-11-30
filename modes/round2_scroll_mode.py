@@ -7,7 +7,6 @@ from core import game_framework, game_world
 from core.camera import Camera
 from actors.player import Player
 from actors.parry_flyer import ParryFlyerSpawner
-from items.powerups import place_pickups, draw_inventory
 from graphics.arena_background import FlatArenaBackground
 from graphics.player_hud import PlayerHealthBar
 from modes import round2_boss_mode
@@ -31,7 +30,6 @@ def enter(player_state=None):
         player.restore_state(player_state)
     camera = Camera(WINDOW_WIDTH, WORLD_WIDTH)
     game_world.add_object(player, game_world.ACTORS)
-    place_pickups(player, (380, 740, 1100, 1380, 1580, 1760), GROUND_Y)
     parry_spawner = ParryFlyerSpawner(player, camera, GROUND_Y)
     game_over = transition_requested = False
 
@@ -98,12 +96,6 @@ def draw():
     background.draw(columns=2)
     game_world.draw()
     health_bar.draw(player.hp)
-    draw_inventory(player, font)
-    font.draw(260, 510, '2라운드 횡스크롤 · 1920px', (40, 50, 65))
-    font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count} · 보스전에서 사용', (40, 50, 65))
-    font.draw(20, 45, '방향키 이동 / Space 점프 / Shift 대시 / A 사격', (40, 50, 65))
-    font.draw(20, 72, '공중 Space 재입력: 분홍탄은 낙서 / 하늘탄은 지우개 획득', (70, 60, 100))
-    font.draw(20, 20, '오른쪽 끝: 2라운드 보스전 / R 재시작 / Esc 종료', (40, 50, 65))
     if game_over:
-        font.draw(300, 270, '게임 오버! R 재시작 / Esc 종료', (180, 30, 30))
+        font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()
