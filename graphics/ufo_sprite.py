@@ -41,6 +41,8 @@ class UFODeath:
     FALL_GRAVITY = 1000.0
 
     def __init__(self, sprite, x, y, camera_y):
+        from core import combat_feedback
+        combat_feedback.shake(.75, 9)
         from graphics.cat_robot_sprite import CatRobotSprite, CatRobotDeath
         self.explosion = CatRobotDeath(CatRobotSprite(), x, y, 1)
         self.sprite = sprite

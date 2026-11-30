@@ -3,6 +3,7 @@
 import math
 import pico2d
 from core import game_world
+from core import combat_feedback
 from projectiles.bullet import Bullet
 from items.doodle import overlaps
 from graphics.player_sprite import PlayerSprite
@@ -123,6 +124,7 @@ class Player:
                         self.jump()
                     else:
                         self.parry_timer = self.PARRY_WINDOW
+                        combat_feedback.hit_stop(.045)
                         self.attempt_parry()
             self.pressed_keys.add(event.key)
         elif event.type == pico2d.SDL_KEYUP:
@@ -176,6 +178,7 @@ class Player:
         self.grounded = False
         self.last_parry_reward = bullet.parry_reward
         self.parry_feedback_timer = 0.8
+        combat_feedback.hit_stop(.065)
         spawn_spark('parry', bullet.x, bullet.y)
         return True
 

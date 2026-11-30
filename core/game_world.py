@@ -1,5 +1,7 @@
 """플레이 객체와 고정 지형을 레이어별로 관리한다."""
 
+from core import combat_feedback
+
 TERRAIN = 0
 ACTORS = 1
 PROJECTILES = 2
@@ -11,11 +13,11 @@ camera_y = 0.0
 
 
 def screen_x(world_x):
-    return world_x - camera_x
+    return world_x - camera_x + combat_feedback.offset()[0]
 
 
 def screen_y(world_y):
-    return world_y - camera_y
+    return world_y - camera_y + combat_feedback.offset()[1]
 
 
 def screen_bb(bounds):
@@ -39,6 +41,7 @@ def remove_object(obj):
 
 
 def clear():
+    combat_feedback.reset()
     global camera_x, camera_y
     camera_x = 0.0
     camera_y = 0.0

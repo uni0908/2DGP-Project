@@ -4,6 +4,7 @@ from time import perf_counter
 
 import pico2d
 from graphics.page_turn import PageTurn
+from core import combat_feedback
 
 current_mode = None
 next_mode = None
@@ -62,6 +63,7 @@ def run(start_mode, shortcuts=None):
         while running:
             now = perf_counter()
             dt = min(now - previous_time, 0.05)
+            simulation_dt = combat_feedback.advance(dt)
             previous_time = now
             events = []
             for event in pico2d.get_events():
@@ -90,7 +92,8 @@ def run(start_mode, shortcuts=None):
                 if page_turn.finished:
                     page_turn = None
             else:
-                current_mode.update(dt)
+                if simulation_dt > 0:
+                    current_mode.update(simulation_dt)
                 if next_mode is not None:
                     begin_page_turn()
             current_mode.draw()
