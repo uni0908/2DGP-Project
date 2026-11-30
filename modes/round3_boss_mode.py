@@ -67,10 +67,14 @@ def update(dt):
     global game_over
     if game_over:
         player.update(max(0, dt))
+        for effect in game_world.objects(game_world.EFFECTS):
+            effect.update(max(0, dt))
         return
     if enemy.hp <= 0:
         player.clear_input()
         player.sprite.update(player, max(0, dt))
+        for effect in game_world.objects(game_world.EFFECTS):
+            effect.update(max(0, dt))
         return
     remaining = max(0, dt)
     while remaining > 0:
@@ -111,6 +115,8 @@ def draw():
     font.draw(260, 482, f'낙서 {player.doodle_count} / 지우개 {player.eraser_count}', (40, 55, 80))
     font.draw(260, 454, enemy.attack_name, (70, 65, 125))
     font.draw(20, 45, 'Space 점프·패링 / Shift 대시 / A 사격 / S 낙서 / D 지우개', (40, 55, 80))
-    if game_over or enemy.hp <= 0:
-        font.draw(260, 270, '게임 오버! R 재시작' if game_over else 'UFO 처치! R 다시 도전', (145, 65, 90))
+    if game_over:
+        font.draw(260, 270, '게임 오버! R 재시작', (145, 65, 90))
+    elif enemy.death_finished:
+        font.draw(260, 270, '클리어! UFO 처치 / R 다시 도전', (60, 110, 80))
     game_framework.present_frame()

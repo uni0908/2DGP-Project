@@ -2,7 +2,7 @@
 
 from core import game_world
 from actors.ufo_phases import UFOPhase1, UFOPhase2
-from graphics.ufo_sprite import UFOSprite
+from graphics.ufo_sprite import UFOSprite, UFODeath
 from graphics.ufo_projectile_sprite import UFOLaserEffects as LaserEffects
 
 
@@ -21,6 +21,11 @@ class Boss3:
         self.hit_time = 1.0
         self.visual_time = 0.0
         self.sprite = UFOSprite()
+        self.death_effect = None
+
+    @property
+    def death_finished(self):
+        return self.hp <= 0 and (self.death_effect is None or self.death_effect.finished)
 
     def make_phase1(self):
         engine = UFOPhase1(self.player.ground_y)
@@ -55,6 +60,8 @@ class Boss3:
 
     @property
     def attack_name(self):
+        if self.hp <= 0:
+            return 'UFO 처치 완료' if self.death_finished else 'UFO 추락 중'
         if self.change_time is not None:
             return '2페이즈 전환 · 세로 전장 개방'
         return self.engine.attack_name
@@ -78,6 +85,12 @@ class Boss3:
             self.player.world_height = 1080
         elif self.hp <= 0:
             game_world.remove_object(self)
+            self.player.clear_input()
+            for obj in game_world.objects(game_world.PROJECTILES):
+                obj.active = False
+                game_world.remove_object(obj)
+            self.death_effect = UFODeath(self.sprite, self.x, self.y, game_world.camera_y)
+            game_world.add_object(self.death_effect, game_world.EFFECTS)
 
     def update(self, dt):
         if self.hp <= 0 or self.player.hp <= 0:

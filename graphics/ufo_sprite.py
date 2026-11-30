@@ -14,12 +14,14 @@ class UFOSprite:
     def __init__(self):
         self.image = None
 
-    def draw(self, x, y, phase, elapsed, hit=False, hover=True):
+    def draw(self, x, y, phase, elapsed, hit=False, hover=True, action=None):
         if self.image is None:
             self.image = pico2d.load_image(str(ASSET_DIR / DATA['image']))
-        animation = DATA['animations'][f'phase{phase}_idle']
-        # v1은 프레임마다 몸체 크기가 달라 첫 대기 포즈와 연속 부유를 사용한다.
-        frame = DATA['frames'][animation['frames'][0]]
+        animation = DATA['animations'][action or f'phase{phase}_idle']
+        # 대기는 첫 포즈로 고정하고, 죽기는 그림 자체의 뒤집힘을 한 번 재생한다.
+        index = (min(animation['frame_count'] - 1, int(max(0, elapsed) * animation['fps']))
+                 if action else 0)
+        frame = DATA['frames'][animation['frames'][index]]
         width, height = DATA['cell_size']
         pivot_x, pivot_y = DATA['body_center_pico2d']
         hover_y = 2 * math.sin(math.tau * max(0, elapsed) / 1.2) if hover else 0
@@ -32,3 +34,34 @@ class UFOSprite:
         finally:
             if hit:
                 self.image.opacify(1)
+
+
+class UFODeath:
+    SHAKE_TIME = .35
+    FALL_GRAVITY = 1000.0
+
+    def __init__(self, sprite, x, y, camera_y):
+        self.sprite = sprite
+        self.x, self.y = x, y
+        self.start_y, self.camera_y = y, camera_y
+        self.elapsed = 0.0
+        self.finished = False
+
+    def update(self, dt):
+        if self.finished:
+            return
+        self.elapsed += max(0, dt)
+        fall_time = max(0, self.elapsed - self.SHAKE_TIME - DATA['animations']['death']['duration_seconds'])
+        self.y = self.start_y - 50 * fall_time - .5 * self.FALL_GRAVITY * fall_time ** 2
+        if self.y + DATA['cell_size'][1] / 2 < self.camera_y:
+            self.finished = True
+            game_world.remove_object(self)
+
+    def draw(self):
+        if self.finished:
+            return
+        shake = 0
+        if self.elapsed < self.SHAKE_TIME:
+            shake = 3 * math.sin(self.elapsed * 70) * (1 - self.elapsed / self.SHAKE_TIME)
+        self.sprite.draw(self.x + shake, self.y, 2, max(0, self.elapsed - self.SHAKE_TIME),
+                         hover=False, action='death')

@@ -67,6 +67,30 @@ class Boss3Tests(unittest.TestCase):
         self.assertEqual(mode.enemy.hp, 0)
         self.assertEqual((mode.player.x, mode.player.y), before)
 
+    def test_clear_waits_until_flip_and_fall_finish_and_restart_clears_effect(self):
+        self.phase2()
+        mode.player.y = 800
+        mode.update(0)
+        shot = Bullet(500, 800, -1, 'enemy', 960)
+        game_world.add_object(shot, game_world.PROJECTILES)
+        mode.enemy.take_damage(100)
+        self.assertFalse(shot.active)
+        self.assertFalse(mode.enemy.death_finished)
+        self.assertFalse(mode.enemy.contact_damage_enabled)
+        effect = mode.enemy.death_effect
+        mode.enemy.take_damage(100)
+        self.assertEqual(game_world.objects(game_world.EFFECTS), (effect,))
+        before = mode.player.x, mode.player.y
+        mode.update(.9)
+        self.assertEqual((mode.player.x, mode.player.y), before)
+        self.assertFalse(mode.enemy.death_finished)
+        mode.update(5)
+        self.assertTrue(mode.enemy.death_finished)
+        self.assertFalse(game_world.objects(game_world.EFFECTS))
+        mode.handle_events([SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_r)])
+        self.assertEqual((mode.enemy.phase, mode.enemy.hp), (1, 200))
+        self.assertIsNone(mode.enemy.death_effect)
+
     def test_wave_moves_forward_and_oscillates_without_following_player(self):
         shot = WaveLaser(850, 320)
         heights = []
