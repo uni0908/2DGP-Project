@@ -4,6 +4,7 @@ import pico2d
 from core import game_world
 from items.doodle import overlaps
 from graphics.cat_bomb_sprite import SPRITES
+from graphics.cat_robot_sprite import CatRobotSprite, DEATH_DURATION
 
 
 class BombExplosion:
@@ -14,6 +15,7 @@ class BombExplosion:
         self.x, self.y, self.player = x, y, player
         self.elapsed = 0.0
         self.active = True
+        self.sprite = CatRobotSprite()
 
     def update(self, dt):
         if not self.active:
@@ -29,14 +31,9 @@ class BombExplosion:
             game_world.remove_object(self)
 
     def draw(self):
-        x = game_world.screen_x(self.x)
-        y = game_world.screen_y(self.y)
-        radius = self.RADIUS * (1 - .4 * self.elapsed / self.DURATION)
-        pico2d.draw_rectangle(x - radius, y - radius, x + radius, y + radius,
-                              235, 125, 40)
-        pico2d.draw_rectangle(x - radius / 2, y - radius / 2,
-                              x + radius / 2, y + radius / 2,
-                              250, 195, 70, filled=True)
+        if self.active:
+            self.sprite.draw('death', self.elapsed / self.DURATION * DEATH_DURATION,
+                             self.x, self.y, 1, scale_factor=.9)
 
 
 class ArcBomb:
