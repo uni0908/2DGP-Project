@@ -51,6 +51,7 @@ class Round2Tests(unittest.TestCase):
         scroll.update(0)
         images = tuple(Mock() for _ in range(3))
         with patch.object(scroll.background, 'images', images), patch.object(scroll, 'font', Mock()), \
+                patch.object(scroll.health_bar, 'resource_font', Mock()), \
                 patch.object(scroll.health_bar, 'draw'), patch.object(game_world, 'draw'), \
                 patch('pico2d.clear_canvas'), patch('pico2d.update_canvas'):
             scroll.draw()

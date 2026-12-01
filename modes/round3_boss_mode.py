@@ -111,6 +111,7 @@ def draw():
     background.draw(rows=2 if enemy.phase == 2 or enemy.change_time is not None else 1)
     game_world.draw()
     health_bar.draw(player.hp)
+    health_bar.draw_resources(player)
     if game_over:
         font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     elif enemy.death_finished:

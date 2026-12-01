@@ -96,6 +96,7 @@ def draw():
     background.draw(columns=2)
     game_world.draw()
     health_bar.draw(player.hp)
+    health_bar.draw_resources(player)
     if game_over:
         font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

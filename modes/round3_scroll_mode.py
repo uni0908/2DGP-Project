@@ -86,6 +86,7 @@ def draw():
     pico2d.draw_line(0, GROUND_Y, WINDOW_WIDTH, GROUND_Y, 130, 140, 140)
     game_world.draw()
     health_bar.draw(player.hp)
+    health_bar.draw_resources(player)
     if game_over:
         font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

@@ -129,6 +129,7 @@ def draw():
     background.draw(rows=2)
     game_world.draw()
     health_bar.draw(player.hp)
+    health_bar.draw_resources(player)
     if enemy.is_visible:
         pico2d.draw_rectangle(680, 505, 680 + 240 * enemy.hp / enemy.MAX_HP, 515,
                               160, 65, 95, filled=True)

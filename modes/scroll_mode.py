@@ -129,6 +129,7 @@ def draw():
     map_images[-1].clip_draw(int(camera.x), 0, WINDOW_WIDTH, WINDOW_HEIGHT,
                              WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2)
     health_bar.draw(player.hp)
+    health_bar.draw_resources(player)
     if game_over:
         font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()
