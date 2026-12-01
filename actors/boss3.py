@@ -7,7 +7,7 @@ from graphics.ufo_projectile_sprite import UFOLaserEffects as LaserEffects
 
 
 class Boss3:
-    MAX_HP = 5  # 처치 연출 확인용 임시 값. 기본 밸런스 값은 200.
+    MAX_HP = 100
     WIDTH, HEIGHT = 216, 168
     PHASE_CHANGE_TIME = 2.5
     team = 'enemy'
@@ -112,8 +112,6 @@ class Boss3:
         self.engine.update(dt)
 
     def draw(self):
-        if hasattr(self.engine, 'draw_telegraph'):
-            self.engine.draw_telegraph()
         if not self.is_visible:
             return
         self.sprite.draw(self.x, self.y, self.phase, self.visual_time, hit=self.hit_time < .05)

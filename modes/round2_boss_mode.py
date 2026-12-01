@@ -133,13 +133,6 @@ def draw():
     if enemy.is_visible:
         pico2d.draw_rectangle(680, 505, 680 + 240 * enemy.hp / enemy.MAX_HP, 515,
                               160, 65, 95, filled=True)
-    elif enemy.hp > 0 and reveal.finished and enemy.state not in ('charge', 'rush', 'vanish'):
-        above = enemy.y > game_world.camera_y + WINDOW_HEIGHT
-        edge_y, sign = (460, 1) if above else (80, -1)
-        marker_x = max(40, min(WINDOW_WIDTH - 40, game_world.screen_x(enemy.x)))
-        color = (205, 105, 35) if enemy.shot_warning else (115, 55, 100)
-        pico2d.draw_line(marker_x - 9, edge_y - 9 * sign, marker_x, edge_y, *color)
-        pico2d.draw_line(marker_x + 9, edge_y - 9 * sign, marker_x, edge_y, *color)
     if game_over:
         font.draw(350, 270, 'GAME OVER', (145, 65, 90))
     game_framework.present_frame()

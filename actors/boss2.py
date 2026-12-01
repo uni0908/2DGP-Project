@@ -4,7 +4,6 @@ import math
 
 from core import game_world
 from projectiles.boss2_patterns import radial_burst, ArenaHomingMissile
-from graphics.rush_warning import draw_rush_warning
 
 
 class Boss2:
@@ -216,10 +215,6 @@ class Boss2:
         self.state, self.state_time = 'enter', 0.0
 
     def draw(self):
-        if self.state == 'charge':
-            dx, dy = self.rush_direction
-            half_width = (self.WIDTH * abs(dy) + self.HEIGHT * abs(dx)) / 2
-            draw_rush_warning(self.rush_start, self.rush_end, self.rush_direction, half_width)
         if not self.is_visible:
             return
         if self.sprite is None:
