@@ -1,8 +1,25 @@
 import unittest
+from types import SimpleNamespace
+import pico2d
+from actors.player import Player
+from projectiles.bullet import Bullet
 from core import combat_feedback, game_world
 
 
 class CombatFeedbackTests(unittest.TestCase):
+    def test_only_successful_parry_freezes_once(self):
+        game_world.clear()
+        player = Player(200, 144, 960)
+        player.grounded = False
+        player.handle_event(SimpleNamespace(type=pico2d.SDL_KEYDOWN, key=pico2d.SDLK_SPACE))
+        self.assertEqual(combat_feedback.stop_remaining, 0)
+        bullet = Bullet(player.x, player.y, -1, 'enemy', 960, parry_reward='doodle')
+        self.assertTrue(player.try_parry(bullet))
+        self.assertEqual(combat_feedback.stop_remaining, .07)
+        combat_feedback.advance(.02)
+        self.assertFalse(player.try_parry(bullet))
+        self.assertAlmostEqual(combat_feedback.stop_remaining, .05)
+
     def tearDown(self):
         game_world.clear()
 
