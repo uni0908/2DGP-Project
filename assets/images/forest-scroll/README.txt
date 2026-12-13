@@ -1,5 +1,12 @@
 숲 횡스크롤 맵 — 3600 × 540 px
 
+현재 적용 상태 (2026-12-13)
+게임은 paper_background, background, midground, foreground 4개 PNG만 읽습니다.
+미사용 terrain.png는 사용자 요청으로 정리했으며 원본은
+output/forest_map_3600x540_layers.zip 안에 보존되어 있습니다.
+물리 바닥은 y=144 연속 평지이며 그림 속 언덕 충돌은 연결하지 않았습니다.
+아래 파일·합성 설명은 원본 제작 당시의 기록입니다.
+
 파일과 합성 순서 (아래에서 위)
 1. paper_background.png : 흰 종이 바탕과 옅은 16px 모눈
 2. background.png       : 구름과 먼 산. 하늘은 종이가 보이도록 투명

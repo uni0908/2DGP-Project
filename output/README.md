@@ -31,7 +31,7 @@
 - `forest_map_3600x540_layers.zip`: 현재 숲 레이어의 원본 묶음.
 - `HP_bar`: `assets/images/items/player-hp.png`의 원본.
 - `item-doodle.png`: 낙서 에셋 제작 원본.
-- `map_sample.png`: `assets/images/forest-sample/background.png`의 원본.
+- `map_sample.png`: 이전 단일 화면 배경의 원본. 미사용 적용 복사본은 정리했다.
 - `doodle_wars_sfx/`: `assets/sounds/`에 복사한 효과음과 합성 코드·미리듣기.
 
 ## 정리 내역

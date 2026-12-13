@@ -1,5 +1,20 @@
 # Doodle Wars PRD
 
+### 프로젝트 미사용 파일 정리 (2026-12-13)
+
+- 현재 실행 코드와 테스트에서 참조하지 않는 `graphics/rush_warning.py`, 이전 단일 화면 배경 `assets/images/forest-sample/background.png`, 표시에서 제외된 `assets/images/forest-scroll/terrain.png`와 채워진 에셋 폴더의 `.gitkeep` 2개를 제거했다. 이전에 기록한 terrain 파일 보존 방침은 이번 사용자 정리 요청으로 변경한다. 숲 원본 ZIP의 terrain 레이어와 `output/map_sample.png` 원본은 유지한다.
+- 루트의 중복 MP3 12개는 이미 삭제된 상태였으며, HEAD의 원본과 `assets/sounds/` 파일의 Git blob 해시가 모두 동일함을 확인했다. 이번 정리 커밋에 루트 중복 파일 삭제를 포함하고 실제 게임에서 사용하는 `assets/sounds/`는 유지한다.
+- 임시 실행 캡처 PNG·BMP와 재생성 가능한 Python 캐시, 이번 작업의 임시 정리 계획 파일을 정리한다. `tmp/` 안의 보스 에셋 제작 스크립트·프롬프트·프레임 자료와 모듈 정리 스크립트는 제작 자료로 유지한다.
+- 사용자 확인에 따라 `audit.py`와 `git-audit-report.html`은 보존한다. `Slides/` 발표자료·기획서, PRD·README, 전체 회귀 테스트와 테스트에서 쓰는 `actors/boss.py`·`items/platform.py`, `modes/__init__.py` 사용자 수정도 유지한다. 테스트 적처럼 이름에 test가 있어도 보스가 상속하는 코드는 제거하지 않는다.
+- 정리 후 전체 299개 회귀 검사와 실제 SDL 여섯 장면 렌더링을 통과했다. 검증 이후 생성 캡처·캐시 191개(약 67.38 MiB)를 삭제했다. 미사용 코드·에셋 5개를 합쳐 이번에 실제 삭제한 파일은 196개이며, 이미 없던 루트 MP3 12개는 별도로 Git 삭제 기록만 반영한다.
+
+### 프로젝트 미사용 파일 정리 (2026-12-13)
+
+- 현재 실행 코드와 테스트에서 참조하지 않는 `graphics/rush_warning.py`, 이전 단일 화면 배경 `assets/images/forest-sample/background.png`, 표시에서 제외된 `assets/images/forest-scroll/terrain.png`와 채워진 에셋 폴더의 `.gitkeep` 2개를 제거했다. 이전에 기록한 terrain 파일 보존 방침은 이번 사용자 정리 요청으로 변경한다. 숲 원본 ZIP의 terrain 레이어와 `output/map_sample.png` 원본은 유지한다.
+- 루트의 중복 MP3 12개는 이미 삭제된 상태였으며, HEAD의 원본과 `assets/sounds/` 파일의 Git blob 해시가 모두 동일함을 확인했다. 이번 정리 커밋에 루트 중복 파일 삭제를 포함하고 실제 게임에서 사용하는 `assets/sounds/`는 유지한다.
+- 임시 실행 캡처 PNG·BMP와 재생성 가능한 Python 캐시, 이번 작업의 임시 정리 계획 파일을 정리한다. `tmp/` 안의 보스 에셋 제작 스크립트·프롬프트·프레임 자료와 모듈 정리 스크립트는 제작 자료로 유지한다.
+- 사용자 확인에 따라 `audit.py`와 `git-audit-report.html`은 보존한다. `Slides/` 발표자료·기획서, PRD·README, 전체 회귀 테스트와 테스트에서 쓰는 `actors/boss.py`·`items/platform.py`, `modes/__init__.py` 사용자 수정도 유지한다. 테스트 적처럼 이름에 test가 있어도 보스가 상속하는 코드는 제거하지 않는다.
+
 ### output 미사용 자료 정리 (2026-12-13)
 
 - 사용자 요청으로 이전의 시안 전체 보존 방침을 변경해, 미사용 이전 버전·비교 시안·중복 ZIP 등 280개 파일(약 342.82 MiB)을 삭제했다. `output/README.md`에 현재 적용·미적용 보류·원본 자료를 구분했다.
