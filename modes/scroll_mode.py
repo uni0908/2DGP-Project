@@ -37,6 +37,8 @@ game_over = False
 
 def enter():
     global player, camera, transition_requested, spawner, parry_spawner, game_over
+    from core import audio
+    audio.set_music('scroll')
     game_world.clear()
     player = Player(PLAYER_START_X, GROUND_Y, WORLD_WIDTH)
     camera = Camera(WINDOW_WIDTH, WORLD_WIDTH)

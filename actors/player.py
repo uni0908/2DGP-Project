@@ -109,6 +109,7 @@ class Player:
         spawn_spark('hurt', self.x, self.y)
         audio.play('hurt')
         if self.hp == 0:
+            audio.stop_music()
             self.clear_input()
 
     def handle_event(self, event):

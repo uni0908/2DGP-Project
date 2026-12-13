@@ -4,6 +4,7 @@ import random
 
 import pico2d
 from core import game_world
+from core import audio
 from projectiles.bullet import Bullet
 from actors.enemy import TestEnemy
 from projectiles.homing_missile import HomingMissile
@@ -139,6 +140,7 @@ class Boss1(TestEnemy):
             if self.state == 'laser_charge':
                 self.state = 'laser_sweep'
                 self.laser = SweepLaser(self.world_width, self.world_height, self.ground_y)
+                audio.play('laser')
                 self.laser.sprite_bank = self.sprite
                 game_world.add_object(self.laser, game_world.PROJECTILES)
             elif self.state == 'laser_sweep':
@@ -184,6 +186,7 @@ class Boss1(TestEnemy):
                    for obj in game_world.objects(game_world.PROJECTILES))
 
     def fire_homing_missile(self, reward=None):
+        audio.play('missile')
         target = next((obj for obj in game_world.objects(game_world.ACTORS)
                        if getattr(obj, 'team', None) == 'player' and obj.hp > 0), None)
         height = self.ground_y + (90 if reward else 70)
@@ -212,6 +215,7 @@ class Boss1(TestEnemy):
             self.normal_parry_fired = True
 
     def fire_normal_bullet(self, reward=None):
+        audio.play('enemy_shot')
         height = self.y - self.HEIGHT / 2 + 28
         if reward is not None:
             # 점프로 닿을 수 있는 높이에서 단독 발사한다.
@@ -234,6 +238,7 @@ class Boss1(TestEnemy):
         self.rest_shots += 1
 
     def fire_rows(self, heights, speed):
+        audio.play('enemy_shot')
         for height in heights:
             bullet = Bullet(self.x - self.WIDTH / 2 - Bullet.WIDTH / 2,
                             self.ground_y + height, -1, self.team,

@@ -28,6 +28,8 @@ transition_requested = False
 
 def enter(player_state=None):
     global player, camera, enemy, reveal, game_over, clear_timer, transition_requested
+    from core import audio
+    audio.set_music('boss2')
     game_world.clear()
     player = Player(120, GROUND_Y, WORLD_WIDTH, world_height=WORLD_HEIGHT)
     if player_state is not None:

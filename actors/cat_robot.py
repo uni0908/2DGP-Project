@@ -2,6 +2,7 @@
 
 import pico2d
 from core import game_world
+from core import audio
 from projectiles.enemy_bomb import ArcBomb
 from graphics.cat_robot_sprite import CatRobotSprite, CatRobotDeath, FIRE_DURATION
 
@@ -67,6 +68,7 @@ class CatRobot:
             direction = -1 if self.player.x < self.x else 1
             bomb = ArcBomb(self.x + direction * (self.WIDTH / 2 + ArcBomb.WIDTH / 2 + 4),
                            self.ground_y + 66, self.player.x, self.player, self.ground_y)
+            audio.play('missile')
             game_world.add_object(bomb, game_world.PROJECTILES)
             self.shot_elapsed = 0.0
             self.shot_direction = direction

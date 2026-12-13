@@ -2,6 +2,7 @@
 
 import math
 from core import game_world
+from core import audio
 from projectiles.bullet import Bullet
 from graphics.parry_flyer_sprite import ParryFlyerSprite, FIRE_TIME
 from graphics.parry_flyer_projectile_sprite import SPRITES
@@ -49,6 +50,7 @@ class ParryFlyer:
             self.hit_time = 0.0
 
     def fire(self):
+        audio.play('enemy_shot')
         self.shot_pose_time = FIRE_TIME
         reward = (None, 'doodle', None, 'eraser')[self.shots % 4]
         x, y = self.sprite.muzzle(self)

@@ -1,6 +1,7 @@
 """UFO 보스의 공용 체력과 두 페이즈."""
 
 from core import game_world
+from core import audio
 from actors.ufo_phases import UFOPhase1, UFOPhase2
 from graphics.ufo_sprite import UFOSprite, UFODeath
 from graphics.ufo_projectile_sprite import UFOLaserEffects as LaserEffects
@@ -84,6 +85,7 @@ class Boss3:
                 game_world.remove_object(obj)
             self.player.world_height = 1080
         elif self.hp <= 0:
+            audio.stop_music()
             game_world.remove_object(self)
             self.player.clear_input()
             for obj in game_world.objects(game_world.PROJECTILES):
@@ -106,6 +108,7 @@ class Boss3:
             self.engine.y = self.change_start[1] + (970 - self.change_start[1]) * t
             if self.change_time >= self.PHASE_CHANGE_TIME:
                 self.phase = 2
+                audio.set_music('ufo2')
                 self.engine = self.make_phase2()
                 self.change_time = None
             return

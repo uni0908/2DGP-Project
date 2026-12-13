@@ -3,6 +3,7 @@
 import math
 import pico2d
 from core import game_world
+from core import audio
 from actors.boss1 import Boss1
 from actors.boss2 import Boss2
 from projectiles.ufo_patterns import WaveLaser, FanBeam
@@ -43,6 +44,7 @@ class UFOPhase1(Boss1):
                 height = max(self.ground_y + 110, min(430, self.y))
                 shot = WaveLaser(self.x - self.WIDTH / 2 - 14, height,
                                  reward='doodle' if self.wave_shots == 2 else None)
+                audio.play('laser')
                 game_world.add_object(shot, game_world.PROJECTILES)
                 self.wave_shots += 1
             remaining -= step
@@ -96,6 +98,7 @@ class UFOPhase2(Boss2):
                     self.y = self.route_start[1] + (self.route[0][1] - self.route_start[1]) * t
                     if self.state_time >= self.ROUTE_READY:
                         self.state, self.state_time = 'route_move', 0.0
+                        audio.play('charge')
                 elif self.state == 'route_move':
                     a, b = self.route[self.route_index:self.route_index + 2]
                     duration = self.route_leg_duration(self.route_index)
@@ -106,6 +109,7 @@ class UFOPhase2(Boss2):
                         self.state_time = 0.0
                         if self.route_index == len(self.route) - 1:
                             self.beam = FanBeam(self.x, self.y - self.HEIGHT / 2, self.player.ground_y)
+                            audio.play('laser')
                             game_world.add_object(self.beam, game_world.PROJECTILES)
                             self.state = 'fan'
                 elif not self.beam.active:

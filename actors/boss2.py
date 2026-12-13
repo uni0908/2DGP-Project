@@ -3,6 +3,7 @@
 import math
 
 from core import game_world
+from core import audio
 from projectiles.boss2_patterns import radial_burst, ArenaHomingMissile
 
 
@@ -102,6 +103,7 @@ class Boss2:
             if self.state == 'charge':
                 if self.state_time >= self.CHARGE_TIME:
                     self.state, self.state_time = 'rush', 0.0
+                    audio.play('charge')
                     self.x, self.y = self.rush_start
             elif self.state == 'rush':
                 distance = min(self.rush_distance, self.RUSH_SPEED * self.state_time)
@@ -133,6 +135,7 @@ class Boss2:
         self.fire_timer, self.shots = self.ATTACK_PREPARATION, 0
 
     def fire_radial(self):
+        audio.play('bubble' if self.projectile_art != 'ufo' else 'enemy_shot')
         self.last_radial_shot_time = self.elapsed
         bullets = radial_burst(self.x, self.y, self.player, self.world_width, self.world_height,
                                self.wave_index, art=self.projectile_art)
@@ -148,6 +151,7 @@ class Boss2:
         missile = ArenaHomingMissile(self.x, self.y, self.player, self.world_width, self.world_height,
                                      reward='eraser' if self.shots % 2 else None,
                                      art=self.projectile_art)
+        audio.play('missile')
         game_world.add_object(missile, game_world.PROJECTILES)
         return missile
 

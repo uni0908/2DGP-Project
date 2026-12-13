@@ -22,6 +22,8 @@ game_over = False
 
 def enter(player_state=None):
     global player, enemy, camera, game_over
+    from core import audio
+    audio.set_music('ufo1')
     game_world.clear()
     player = Player(120, GROUND_Y, 960, world_height=540)
     if player_state:

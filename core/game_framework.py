@@ -5,6 +5,7 @@ from time import perf_counter
 import pico2d
 from graphics.page_turn import PageTurn
 from core import combat_feedback
+from core import audio
 
 current_mode = None
 next_mode = None
@@ -45,6 +46,7 @@ def present_frame():
 
 def begin_page_turn():
     global page_turn
+    audio.play('paper')
     page_turn = PageTurn()
     player = getattr(current_mode, 'player', None)
     if player is not None:

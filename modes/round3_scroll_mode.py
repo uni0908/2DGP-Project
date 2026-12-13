@@ -18,6 +18,8 @@ game_over = transition_requested = False
 
 def enter(player_state=None):
     global player, camera, game_over, transition_requested
+    from core import audio
+    audio.set_music('scroll')
     game_world.clear()
     player = Player(120, GROUND_Y, WORLD_WIDTH)
     if player_state is not None:

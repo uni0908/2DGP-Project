@@ -3,6 +3,7 @@
 import math
 
 from core import game_world
+from core import audio
 from items.doodle import overlaps
 from graphics.frog_sprite import FrogSprite, FrogDeath
 
@@ -64,6 +65,8 @@ class FrogEnemy:
                                   game_world.EFFECTS)
 
     def set_state(self, state):
+        if state == 'tongue' and self.state != 'tongue':
+            audio.play('tongue')
         self.state, self.state_time = state, 0.0
 
     def tongue_bb(self):
