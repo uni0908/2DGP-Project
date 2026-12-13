@@ -17,7 +17,7 @@ pico2d로 개발하는 2D 액션 슈팅 게임입니다.
 - `docs/PRD.md`: 현재 요구사항, 임시 수치와 변경·검증 기록
 - `assets/images/`: 게임에서 사용하는 이미지
 - `assets/sounds/`: 효과음과 배경음악
-- `output/`: 적용 중인 시트와 미적용 시안·원본. 파일별 적용 상태는 PRD 참고
+- `output/`: 적용 중인 시트·제작 원본과 최신 보류 시안. 보존 목록은 [output/README.md](output/README.md) 참고
 - `Slides/`: 기획서와 발표 자료
 
 ## 실행과 조작
