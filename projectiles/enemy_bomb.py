@@ -2,6 +2,7 @@
 
 import pico2d
 from core import game_world
+from core import audio
 from items.doodle import overlaps
 from graphics.cat_bomb_sprite import SPRITES
 from graphics.cat_robot_sprite import CatRobotSprite, DEATH_DURATION
@@ -12,6 +13,7 @@ class BombExplosion:
     DURATION = 0.3
 
     def __init__(self, x, y, player):
+        audio.play('explosion')
         self.x, self.y, self.player = x, y, player
         self.elapsed = 0.0
         self.active = True

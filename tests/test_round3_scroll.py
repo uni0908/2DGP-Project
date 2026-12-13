@@ -92,7 +92,7 @@ class Round3ScrollTests(unittest.TestCase):
 
     def test_f5_remains_ufo_and_f6_opens_blank_scroll(self):
         import main
-        with patch('pico2d.open_canvas'), patch('pico2d.close_canvas'), patch.object(game_framework, 'run') as run:
+        with patch('pico2d.open_canvas'), patch('pico2d.close_canvas'), patch('core.audio.initialize'), patch.object(game_framework, 'run') as run:
             main.main()
         shortcuts = run.call_args.args[1]
         self.assertIs(shortcuts[pico2d.SDLK_F5], ufo)

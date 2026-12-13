@@ -4,6 +4,7 @@ import math
 import pico2d
 from core import game_world
 from core import combat_feedback
+from core import audio
 from projectiles.bullet import Bullet
 from items.doodle import overlaps
 from graphics.player_sprite import PlayerSprite
@@ -106,6 +107,7 @@ class Player:
         self.invincibility_timer = self.INVINCIBILITY_TIME
         self.hurt_timer = 0.125
         spawn_spark('hurt', self.x, self.y)
+        audio.play('hurt')
         if self.hp == 0:
             self.clear_input()
 
@@ -179,6 +181,7 @@ class Player:
         self.parry_feedback_timer = 0.8
         combat_feedback.hit_stop(.07)
         spawn_spark('parry', bullet.x, bullet.y)
+        audio.play('parry')
         return True
 
     def jump(self):
@@ -256,6 +259,7 @@ class Player:
                                   game_world.PROJECTILES)
             angle = math.atan2(aim_y, aim_x)
             spawn_spark('muzzle', x + math.cos(angle) * 8, y + math.sin(angle) * 8, angle)
+            audio.play('shoot')
             if self.rapid_ammo > 0:
                 self.rapid_ammo -= 1
             self.fire_timer = RAPID_INTERVAL if self.rapid_ammo > 0 else self.FIRE_INTERVAL

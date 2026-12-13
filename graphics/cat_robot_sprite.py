@@ -4,6 +4,7 @@
 import pico2d
 from core.paths import PROJECT_ROOT
 from core import game_world
+from core import audio
 from graphics.sprite_effects import white_silhouette
 
 
@@ -83,6 +84,7 @@ class CatRobotSprite:
 
 class CatRobotDeath:
     def __init__(self, sprite, x, y, direction):
+        audio.play('explosion')
         self.sprite, self.x, self.y, self.direction = sprite, x, y, direction
         self.elapsed = 0.0
 
